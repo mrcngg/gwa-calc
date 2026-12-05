@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MedGWA2 — 2ND Year GWA &amp; Grade Calculator</title>
+  <title>MedGWA — Medical School GWA &amp; Grade Calculator</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -1921,8 +1921,12 @@
           btn.classList.toggle('active', btn.getAttribute('data-calc-term') === calcTerm);
         });
 
+        const genPathItemLabel = calcTerm === 'prefinal' ? 'CPC' : 'Long Lab Quiz';
+        const formulaDisplay = sub.type === 'gen_path'
+          ? '60% Lec / 40% Lab • Lab: 35% (Lab Quizzes Avg + ' + genPathItemLabel + ' + Lab Manual)/3 + 65% (PE + WE)/2'
+          : sub.formulaText;
         document.getElementById('calc-formula-wrap').innerHTML =
-          '<span class="formula-pill">Formula: ' + sub.formulaText + '</span>';
+          '<span class="formula-pill">Formula: ' + formulaDisplay + '</span>';
 
         const grid = document.getElementById('calc-inputs-grid');
         grid.className = sub.type === 'lec_only' ? 'calc-grid single-col' : 'calc-grid';
@@ -2012,13 +2016,16 @@
               '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
             '</div>';
         } else if (sub.type === 'gen_path') {
+          const isPrefinal = calcTerm === 'prefinal';
+          const gpShort = isPrefinal ? 'CPC' : 'Long Lab Quiz';
+          const gpInputLabel = isPrefinal ? 'CPC Grade' : 'Long Lab Quiz';
           labHtml =
             '<div class="comp-card">' +
               '<div style="display:flex;flex-direction:column;gap:16px;">' +
                 '<div class="comp-header">' +
                   '<div>' +
                     '<h3>Laboratory Component (40% of Term)</h3>' +
-                    '<p>35% C = (Q_avg + CPC + LM)/3 &bull; 65% Exam_avg = (PE + WE)/2</p>' +
+                    '<p>35% C = (Q_avg + ' + gpShort + ' + LM)/3 &bull; 65% Exam_avg = (PE + WE)/2</p>' +
                   '</div>' +
                 '</div>' +
                 '<div class="sub-block">' +
@@ -2032,8 +2039,8 @@
                   '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
                 '</div>' +
                 '<div class="sub-block">' +
-                  '<span class="sub-block-title">CPC &amp; Lab Manual (part of C &mdash; 35%)</span>' +
-                  renderScoreRow('CPC Grade', termData.cpc, 'data-field="cpc"', false) +
+                  '<span class="sub-block-title">' + gpShort + ' &amp; Lab Manual (part of C &mdash; 35%)</span>' +
+                  renderScoreRow(gpInputLabel, termData.cpc, 'data-field="cpc"', false) +
                   renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
                   '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
                 '</div>' +
@@ -2182,7 +2189,8 @@
               '<span>Return Demos / Oral Avg: <strong>' + fmt1(d.labDemosAvg) + '</strong></span>' +
               '<span>100% of Practical (<span class="hl-teal">' + fmt2(tb.labContrib) + '</span> to Term)</span>';
           } else if (sub.type === 'micro_para' || sub.type === 'gen_path') {
-            const formulaLbl = sub.type === 'gen_path' ? '(Q_avg + CPC + Manual)' : '(Evals + SGD + Manual)';
+            const gpShort = calcTerm === 'prefinal' ? 'CPC' : 'Long Lab Quiz';
+            const formulaLbl = sub.type === 'gen_path' ? '(Q_avg + ' + gpShort + ' + Manual)' : '(Evals + SGD + Manual)';
             const countTag = d.labFormCount > 0 ? ' [' + d.labFormCount + '/3 entered]' : '';
             labFormEl.innerHTML =
               '<span>Formative Avg ' + formulaLbl + '/3' + countTag + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
