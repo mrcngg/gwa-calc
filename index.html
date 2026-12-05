@@ -64,7 +64,7 @@
 
     .container {
       width: 100%;
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 16px;
     }
@@ -151,9 +151,7 @@
     .btn-danger-solid:hover { background: #be123c; }
 
     /* Tabs */
-    .nav-wrap {
-      padding-bottom: 10px;
-    }
+    .nav-wrap { padding-bottom: 10px; }
 
     .nav-tabs {
       display: grid;
@@ -467,11 +465,12 @@
     }
 
     .calc-grid.single-col {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 680px);
+      justify-content: center;
     }
 
     @media (max-width: 900px) {
-      .calc-grid { grid-template-columns: 1fr; }
+      .calc-grid, .calc-grid.single-col { grid-template-columns: 1fr; }
     }
 
     .comp-card {
@@ -546,7 +545,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      width: 92px;
+      width: 102px;
       flex-shrink: 0;
     }
 
@@ -757,7 +756,7 @@
       border-bottom: 1px solid #f1f5f9;
     }
 
-    .sandbox-sub { width: 180px; flex-shrink: 0; }
+    .sandbox-sub { width: 185px; flex-shrink: 0; }
     .sandbox-slider { flex: 1; min-width: 120px; accent-color: var(--teal); cursor: pointer; }
     .sandbox-num { width: 78px; text-align: right; padding: 6px 8px; font-size: 13px; }
 
@@ -940,8 +939,8 @@
           <div class="info-icon">i</div>
           <div>
             <strong>How to Enter Scores:</strong>
-            Type a raw fraction like <code>16/20</code> or <code>77/100</code> for automatic <strong>Base 40 transmutation</strong>
-            <code>(raw/total) &times; 60 + 40</code>, or type a plain number like <code>89</code> or <code>77.5%</code> for a <strong>Direct %</strong>.
+            Type a raw fraction like <code>16/20</code> or <code>38/50</code> for automatic <strong>Base 40 transmutation</strong>
+            <code>(raw/total) &times; 60 + 40</code>, or type a plain number like <code>85.6</code> or <code>85.6%</code> for a <strong>Direct %</strong>.
             Evals &amp; exams round to <strong>1 decimal place</strong>; Term, Semester, Course &amp; GWA grades round to <strong>2 decimal places</strong>.
           </div>
         </div>
@@ -1134,672 +1133,688 @@
       'use strict';
 
       // =========================================================================
-      // 1. SUBJECTS & CONSTANTS (1,242 TOTAL HOURS)
+      // 1. SUBJECT DEFINITIONS & CONSTANTS (1,242 TOTAL HOURS)
       // =========================================================================
       const STORAGE_KEY = 'medgwa_data_v3';
       const PASSING_GRADE = 75.0;
 
       const SUBJECTS = [
         {
-          id: 'gen_path', name: 'General Pathology', type: 'gen_path',
+          id: 'gen_path', name: 'General Pathology', type: 'genpath',
           sem1Hrs: 153, sem2Hrs: 153, totalHrs: 306, weightPct: 24.6,
+          lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '81 Lec, 72 Prac', sem2Split: '81 Lec, 72 Prac',
-          formulaText: '60% Lec / 40% Lab • Lab: 35% (Lab Quizzes Avg + CPC + Lab Manual)/3 + 65% (PE + WE)/2'
+          formulaText: '60% Lec / 40% Lab • Lab Formative (35%): (Lab Quizzes Avg + Long Lab Quiz + Lab Manual) / 3 • Lab Exams (65%): (Practical + Written) / 2'
         },
         {
-          id: 'pharma', name: 'Pharmacology', type: 'cat1_1',
+          id: 'pharma', name: 'Pharmacology', type: 'standard_lab',
           sem1Hrs: 90, sem2Hrs: 90, totalHrs: 180, weightPct: 14.5,
+          lecWeight: 0.65, labWeight: 0.35,
           sem1Split: '54 Lec, 36 Prac', sem2Split: '54 Lec, 36 Prac',
-          formulaText: '65% Lec / 35% Lab • Optional 35/65 Split Formative (Quizzes & Long Exams)'
+          formulaText: '65% Lec / 35% Lab • Each: 35% Formative (Simple or 35/65 Split) + 65% Term Exam (incl. research output for Lab)'
         },
         {
           id: 'clin_path', name: 'Clinical Pathology', type: 'lec_only',
           sem1Hrs: 36, sem2Hrs: 36, totalHrs: 72, weightPct: 5.8,
+          lecWeight: 1.0, labWeight: 0,
           sem1Split: '36 Lec', sem2Split: '36 Lec',
-          formulaText: '100% Lecture • 35% Formative Assessments + 65% Lecture Term Exam'
+          formulaText: '100% Lecture • 35% Formative (Simple or 35/65 Split) + 65% Lecture Term Exam'
         },
         {
           id: 'asm2', name: 'Art & Science of Med 2', type: 'asm2',
           sem1Hrs: 72, sem2Hrs: 72, totalHrs: 144, weightPct: 11.6,
+          lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '36 Lec, 36 Prac', sem2Split: '36 Lec, 36 Prac',
-          formulaText: '60% Lec / 40% Lab • Lab: 100% Return Demonstrations & Oral Exams'
+          formulaText: '60% Lec / 40% Lab • Lab = 100% Return Demonstrations & Oral Exams'
         },
         {
           id: 'neuro2', name: 'Neuroscience 2', type: 'lec_only',
           sem1Hrs: 54, sem2Hrs: 54, totalHrs: 108, weightPct: 8.7,
+          lecWeight: 1.0, labWeight: 0,
           sem1Split: '54 Lec', sem2Split: '54 Lec',
-          formulaText: '100% Lecture • 35% Formative Assessments + 65% Lecture Term Exam'
+          formulaText: '100% Lecture • 35% Formative (Simple or 35/65 Split) + 65% Lecture Term Exam'
         },
         {
           id: 'surg2', name: 'Surgery 2', type: 'lec_only',
           sem1Hrs: 54, sem2Hrs: 0, totalHrs: 54, weightPct: 4.3,
-          sem1Split: '54 Lec', sem2Split: '—',
-          formulaText: '1st Sem Only • 100% Lecture (35% Formative + 65% Term Exam)'
+          lecWeight: 1.0, labWeight: 0,
+          sem1Split: '54 Lec', sem2Split: '-',
+          formulaText: '1st Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
-          id: 'micro_para', name: 'Microbiology & Parasitology', type: 'micro_para',
+          id: 'micro_para', name: 'Microbiology & Parasitology', type: 'micropara',
           sem1Hrs: 162, sem2Hrs: 108, totalHrs: 270, weightPct: 21.7,
+          lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '90 Lec, 72 Prac', sem2Split: '72 Lec, 36 Prac',
-          semWeights: { sem1: 0.60, sem2: 0.40 },
-          formulaText: '60% Lec / 40% Lab • Lab: 35% (Lab Evals Avg + SGD + Manual)/3 + 65% (Written + Moving)/2 • Course: 60% 1st Sem + 40% 2nd Sem'
+          formulaText: '60% Lec / 40% Lab • Lab: 35% (Lab Evals Avg + SGD + Manual)/3 & 65% (Written + Moving)/2 • Course: 60% 1st Sem + 40% 2nd Sem'
         },
         {
           id: 'res2', name: 'Research 2', type: 'lec_only',
           sem1Hrs: 36, sem2Hrs: 0, totalHrs: 36, weightPct: 2.9,
-          sem1Split: '36 Lec', sem2Split: '—',
-          formulaText: '1st Sem Only • 100% Lecture (35% Formative + 65% Term Exam)'
+          lecWeight: 1.0, labWeight: 0,
+          sem1Split: '36 Lec', sem2Split: '-',
+          formulaText: '1st Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
           id: 'pedia2', name: 'Pediatrics 2', type: 'lec_only',
           sem1Hrs: 0, sem2Hrs: 36, totalHrs: 36, weightPct: 2.9,
-          sem1Split: '—', sem2Split: '36 Lec',
-          formulaText: '2nd Sem Only • 100% Lecture (35% Formative + 65% Term Exam)'
+          lecWeight: 1.0, labWeight: 0,
+          sem1Split: '-', sem2Split: '36 Lec',
+          formulaText: '2nd Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
           id: 'ob2', name: 'Obstetrics 2', type: 'lec_only',
           sem1Hrs: 0, sem2Hrs: 36, totalHrs: 36, weightPct: 2.9,
-          sem1Split: '—', sem2Split: '36 Lec',
-          formulaText: '2nd Sem Only • 100% Lecture (35% Formative + 65% Term Exam)'
+          lecWeight: 1.0, labWeight: 0,
+          sem1Split: '-', sem2Split: '36 Lec',
+          formulaText: '2nd Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         }
       ];
 
-      function getSubject(id) {
-        return SUBJECTS.find(function (s) { return s.id === id; }) || SUBJECTS[0];
+      const TERM_KEYS = ['prelim', 'midterm', 'prefinal'];
+      const TERM_LABELS = { prelim: 'Prelim', midterm: 'Midterm', prefinal: 'Pre-Final' };
+
+      // =========================================================================
+      // 2. ROUNDING, PARSING & FORMATTING HELPERS
+      // =========================================================================
+      function round1(n) {
+        return Math.round((n + Number.EPSILON) * 10) / 10;
       }
 
-      // =========================================================================
-      // 2. ROUNDING & SMART SCORE PARSER
-      // =========================================================================
-      function round1(v) { return Math.round((v + Number.EPSILON) * 10) / 10; }
-      function round2(v) { return Math.round((v + Number.EPSILON) * 100) / 100; }
+      function round2(n) {
+        return Math.round((n + Number.EPSILON) * 100) / 100;
+      }
 
-      function parseSmartScore(raw) {
-        if (raw === null || raw === undefined) {
-          return { value: null, isFraction: false, invalid: false, warn: '' };
-        }
-        const str = String(raw).trim();
-        if (!str) return { value: null, isFraction: false, invalid: false, warn: '' };
+      function fmt1(n) {
+        return n === null || n === undefined || isNaN(n) ? '--' : n.toFixed(1) + '%';
+      }
 
-        if (str.indexOf('/') !== -1) {
-          const parts = str.split('/');
-          if (parts.length !== 2) {
-            return { value: null, isFraction: true, invalid: true, warn: 'Invalid fraction' };
-          }
+      function fmt2(n) {
+        return n === null || n === undefined || isNaN(n) ? '--' : n.toFixed(2) + '%';
+      }
+
+      function escapeAttr(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function parseScore(rawStr) {
+        const s = String(rawStr == null ? '' : rawStr).trim();
+        if (!s) return { valid: false, empty: true, mode: null, value: null, error: null };
+
+        if (s.includes('/')) {
+          const parts = s.split('/');
+          if (parts.length !== 2) return { valid: false, empty: false, mode: 'fraction', value: null, error: 'Invalid fraction' };
           const num = parseFloat(parts[0].trim());
           const den = parseFloat(parts[1].trim());
           if (isNaN(num) || isNaN(den) || den <= 0 || num < 0) {
-            return { value: null, isFraction: true, invalid: true, warn: 'Check raw/total' };
+            return { valid: false, empty: false, mode: 'fraction', value: null, error: 'Check numbers' };
           }
-          if (num > den) {
-            return { value: 100.0, isFraction: true, invalid: false, warn: 'Max 100%' };
-          }
-          const transmuted = (num / den) * 60 + 40;
-          return { value: round1(transmuted), isFraction: true, invalid: false, warn: '' };
+          const clampedRatio = Math.min(num / den, 1.5);
+          const transmuted = round1(clampedRatio * 60 + 40);
+          return { valid: true, empty: false, mode: 'fraction', value: transmuted, error: num > den ? 'Above 100%' : null };
         }
 
-        const cleaned = str.replace('%', '').trim();
-        const num = parseFloat(cleaned);
-        if (isNaN(num)) {
-          return { value: null, isFraction: false, invalid: true, warn: 'Invalid number' };
+        const cleaned = s.replace(/%$/, '').trim();
+        if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
+          return { valid: false, empty: false, mode: 'direct', value: null, error: 'Invalid input' };
         }
-        if (num < 0 || num > 100) {
-          const clamped = Math.max(0, Math.min(100, num));
-          return { value: round1(clamped), isFraction: false, invalid: false, warn: '0–100% range' };
+        const val = parseFloat(cleaned);
+        if (isNaN(val) || val < 0 || val > 100) {
+          return { valid: false, empty: false, mode: 'direct', value: null, error: '0–100 only' };
         }
-        return { value: round1(num), isFraction: false, invalid: false, warn: '' };
+        return { valid: true, empty: false, mode: 'direct', value: round1(val), error: null };
       }
 
-      function meanOf(arr) {
-        const valid = arr.filter(function (n) { return n !== null && !isNaN(n); });
-        if (!valid.length) return null;
-        return valid.reduce(function (a, b) { return a + b; }, 0) / valid.length;
+      function renderScoreBadge(rawStr) {
+        const p = parseScore(rawStr);
+        if (p.empty) return '<span class="text-muted">--</span>';
+        if (!p.valid) return '<span class="badge badge-err">' + p.error + '</span>';
+        if (p.mode === 'fraction') {
+          return '<span class="badge badge-base40">Base 40 &rarr; ' + p.value.toFixed(1) + '%</span>';
+        }
+        return '<span class="badge badge-direct">Direct % &rarr; ' + p.value.toFixed(1) + '%</span>';
       }
 
-      function computeWeightedPair(a, wa, b, wb) {
-        if (a !== null && b !== null) return (a * wa) + (b * wb);
-        if (a !== null) return a;
-        if (b !== null) return b;
-        return null;
+      function meanOfArray(arr) {
+        if (!Array.isArray(arr)) return null;
+        const vals = [];
+        for (let i = 0; i < arr.length; i++) {
+          const p = parseScore(arr[i]);
+          if (p.valid) vals.push(p.value);
+        }
+        if (vals.length === 0) return null;
+        const sum = vals.reduce(function (acc, v) { return acc + v; }, 0);
+        return sum / vals.length;
       }
 
       // =========================================================================
-      // 3. STATE & DEFENSIVE LOCALSTORAGE SANITIZER
+      // 3. DATA MODEL & DEFENSIVE LOCALSTORAGE PERSISTENCE
       // =========================================================================
-      function createDefaultTerm(type) {
-        if (type === 'gen_path') {
-          return {
-            lecEvals: ['', '', '', ''],
-            lecExam: '',
-            labQuizzes: ['', ''],
-            cpc: '',
-            labManual: '',
-            pe: '',
-            we: ''
-          };
-        }
-        if (type === 'micro_para') {
-          return {
-            lecEvals: ['', '', ''],
-            lecExam: '',
-            labEvals: ['', ''],
-            sgd: '',
-            labManual: '',
-            writtenLab: '',
-            movingLab: ''
-          };
-        }
-        if (type === 'cat1_1') {
-          return {
-            lecSplitMode: false,
-            lecEvals: ['', ''],
-            lecLongExams: [''],
-            lecExam: '',
-            labSplitMode: false,
-            labEvals: ['', ''],
-            labLongExams: [''],
-            labExam: ''
-          };
-        }
-        if (type === 'asm2') {
-          return {
-            lecSplitMode: false,
-            lecEvals: ['', ''],
-            lecLongExams: [''],
-            lecExam: '',
-            labDemos: ['', '']
-          };
-        }
-        return {
-          lecSplitMode: false,
+      function createEmptyTerm(type) {
+        const base = {
+          lecSplit: false,
           lecEvals: ['', ''],
+          lecQuizzes: ['', ''],
           lecLongExams: [''],
           lecExam: ''
         };
+        if (type === 'micropara') {
+          base.labEvals = ['', ''];
+          base.sgd = '';
+          base.labManual = '';
+          base.writtenLab = '';
+          base.movingLab = '';
+        } else if (type === 'genpath') {
+          base.labQuizzes = ['', ''];
+          base.cpc = '';
+          base.labManual = '';
+          base.pe = '';
+          base.we = '';
+        } else if (type === 'standard_lab') {
+          base.labSplit = false;
+          base.labEvals = ['', ''];
+          base.labQuizzes = ['', ''];
+          base.labLongExams = [''];
+          base.labExam = '';
+        } else if (type === 'asm2') {
+          base.retDemos = ['', ''];
+        }
+        return base;
       }
 
-      function createDefaultSem(type) {
+      function createEmptySem(type) {
         return {
-          prelim: createDefaultTerm(type),
-          midterm: createDefaultTerm(type),
-          prefinal: createDefaultTerm(type),
+          prelim: createEmptyTerm(type),
+          midterm: createEmptyTerm(type),
+          prefinal: createEmptyTerm(type),
           finalExam: ''
         };
       }
 
-      function createEmptyState() {
-        const obj = {};
+      function createEmptyData() {
+        const data = {};
         SUBJECTS.forEach(function (sub) {
-          obj[sub.id] = {};
-          if (sub.sem1Hrs > 0) obj[sub.id].sem1 = createDefaultSem(sub.type);
-          if (sub.sem2Hrs > 0) obj[sub.id].sem2 = createDefaultSem(sub.type);
+          data[sub.id] = {
+            sem1: sub.sem1Hrs > 0 ? createEmptySem(sub.type) : null,
+            sem2: sub.sem2Hrs > 0 ? createEmptySem(sub.type) : null
+          };
         });
-        return obj;
+        return data;
       }
 
-      function sanitizeArray(val, fallback) {
-        if (!Array.isArray(val) || val.length === 0) return fallback.slice();
-        return val.map(function (item) {
-          return (item === null || item === undefined) ? '' : String(item);
-        });
+      function sanitizeTerm(raw, type) {
+        const clean = createEmptyTerm(type);
+        if (!raw || typeof raw !== 'object') return clean;
+        clean.lecSplit = Boolean(raw.lecSplit);
+        if (Array.isArray(raw.lecEvals) && raw.lecEvals.length > 0) clean.lecEvals = raw.lecEvals.map(String);
+        if (Array.isArray(raw.lecQuizzes) && raw.lecQuizzes.length > 0) clean.lecQuizzes = raw.lecQuizzes.map(String);
+        if (Array.isArray(raw.lecLongExams) && raw.lecLongExams.length > 0) clean.lecLongExams = raw.lecLongExams.map(String);
+        if (raw.lecExam !== undefined) clean.lecExam = String(raw.lecExam);
+
+        if (type === 'micropara') {
+          if (Array.isArray(raw.labEvals) && raw.labEvals.length > 0) clean.labEvals = raw.labEvals.map(String);
+          if (raw.sgd !== undefined) clean.sgd = String(raw.sgd);
+          if (raw.labManual !== undefined) clean.labManual = String(raw.labManual);
+          if (raw.writtenLab !== undefined) clean.writtenLab = String(raw.writtenLab);
+          if (raw.movingLab !== undefined) clean.movingLab = String(raw.movingLab);
+        } else if (type === 'genpath') {
+          if (Array.isArray(raw.labQuizzes) && raw.labQuizzes.length > 0) clean.labQuizzes = raw.labQuizzes.map(String);
+          if (raw.cpc !== undefined) clean.cpc = String(raw.cpc);
+          if (raw.labManual !== undefined) clean.labManual = String(raw.labManual);
+          if (raw.pe !== undefined) clean.pe = String(raw.pe);
+          if (raw.we !== undefined) clean.we = String(raw.we);
+        } else if (type === 'standard_lab') {
+          clean.labSplit = Boolean(raw.labSplit);
+          if (Array.isArray(raw.labEvals) && raw.labEvals.length > 0) clean.labEvals = raw.labEvals.map(String);
+          if (Array.isArray(raw.labQuizzes) && raw.labQuizzes.length > 0) clean.labQuizzes = raw.labQuizzes.map(String);
+          if (Array.isArray(raw.labLongExams) && raw.labLongExams.length > 0) clean.labLongExams = raw.labLongExams.map(String);
+          if (raw.labExam !== undefined) clean.labExam = String(raw.labExam);
+        } else if (type === 'asm2') {
+          if (Array.isArray(raw.retDemos) && raw.retDemos.length > 0) clean.retDemos = raw.retDemos.map(String);
+        }
+        return clean;
       }
 
-      function sanitizeString(val) {
-        return (val === null || val === undefined) ? '' : String(val);
-      }
-
-      function sanitizeState(rawParsed) {
-        const clean = createEmptyState();
-        if (!rawParsed || typeof rawParsed !== 'object') return clean;
-
+      function sanitizeData(raw) {
+        const clean = createEmptyData();
+        if (!raw || typeof raw !== 'object') return clean;
         SUBJECTS.forEach(function (sub) {
-          const srcSub = rawParsed[sub.id];
-          if (!srcSub || typeof srcSub !== 'object') return;
-
+          const rawSub = raw[sub.id];
+          if (!rawSub || typeof rawSub !== 'object') return;
           ['sem1', 'sem2'].forEach(function (semKey) {
-            if (!clean[sub.id][semKey] || !srcSub[semKey] || typeof srcSub[semKey] !== 'object') return;
-            clean[sub.id][semKey].finalExam = sanitizeString(srcSub[semKey].finalExam);
-
-            ['prelim', 'midterm', 'prefinal'].forEach(function (termKey) {
-              const defTerm = clean[sub.id][semKey][termKey];
-              const srcTerm = srcSub[semKey][termKey];
-              if (!srcTerm || typeof srcTerm !== 'object') return;
-
-              Object.keys(defTerm).forEach(function (k) {
-                if (Array.isArray(defTerm[k])) {
-                  defTerm[k] = sanitizeArray(srcTerm[k], defTerm[k]);
-                } else if (typeof defTerm[k] === 'boolean') {
-                  defTerm[k] = Boolean(srcTerm[k]);
-                } else {
-                  defTerm[k] = sanitizeString(srcTerm[k]);
-                }
-              });
+            if (!clean[sub.id][semKey]) return;
+            const rawSem = rawSub[semKey];
+            if (!rawSem || typeof rawSem !== 'object') return;
+            TERM_KEYS.forEach(function (tk) {
+              clean[sub.id][semKey][tk] = sanitizeTerm(rawSem[tk], sub.type);
             });
+            if (rawSem.finalExam !== undefined) {
+              clean[sub.id][semKey].finalExam = String(rawSem.finalExam);
+            }
           });
         });
         return clean;
       }
 
-      function loadState() {
+      function loadData() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createEmptyState();
-          return sanitizeState(JSON.parse(raw));
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return createEmptyData();
+          return sanitizeData(JSON.parse(saved));
         } catch (err) {
-          return createEmptyState();
+          return createEmptyData();
         }
       }
 
-      function saveState() {
+      function saveData() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         } catch (err) {
-          // Ignore storage quota / private mode errors gracefully
+          // Ignore storage quota errors
         }
       }
-
-      let state = loadState();
-      let activeView = 'dashboard';
-      let tableMode = 'sem1';
-      let calcSubId = 'micro_para';
-      let calcSem = 'sem1';
-      let calcTerm = 'prelim';
-      let sessionBaselineGWA = null;
-      let sandboxValues = {};
 
       // =========================================================================
       // 4. GRADE COMPUTATION ENGINE
       // =========================================================================
-      function computeFormative(splitMode, shortArr, longArr) {
-        const shortAvg = meanOf((shortArr || []).map(function (v) { return parseSmartScore(v).value; }));
-        if (!splitMode) {
-          return { combined: shortAvg, shortAvg: shortAvg, longAvg: null };
-        }
-        const longAvg = meanOf((longArr || []).map(function (v) { return parseSmartScore(v).value; }));
-        const combined = computeWeightedPair(shortAvg, 0.35, longAvg, 0.65);
-        return { combined: combined, shortAvg: shortAvg, longAvg: longAvg };
-      }
+      function computeTermDetailed(sub, termData) {
+        const res = {
+          lecWeight: sub.lecWeight,
+          labWeight: sub.labWeight,
+          lecSplit: Boolean(termData.lecSplit),
+          lecQuizAvg: null,
+          lecLongAvg: null,
+          lecFormAvg: null,
+          lecFormToLec: null,
+          lecFormToTerm: null,
+          lecExamVal: null,
+          lecExamToLec: null,
+          lecExamToTerm: null,
+          lecGrade: null,
+          lecToTerm: null,
 
-      function computeTermBreakdown(sub, termData) {
-        if (!termData) {
-          return {
-            lec: null, lab: null, term: null,
-            lecWeight: 1, labWeight: 0,
-            lecContrib: null, labContrib: null,
-            d: {}
-          };
-        }
+          labSplit: Boolean(termData.labSplit),
+          labEvalsAvg: null,
+          labQuizAvg: null,
+          labLongAvg: null,
+          labFormAvg: null,
+          labFormCount: 0,
+          labFormToLab: null,
+          labFormToTerm: null,
+          labExamAvg: null,
+          labExamToLab: null,
+          labExamToTerm: null,
+          labGrade: null,
+          labToTerm: null,
 
-        if (sub.type === 'gen_path') {
-          const lw = 0.60, labw = 0.40;
-          const eAvg = meanOf((termData.lecEvals || []).map(function (v) { return parseSmartScore(v).value; }));
-          const le = parseSmartScore(termData.lecExam).value;
-          const lec = computeWeightedPair(eAvg, 0.35, le, 0.65);
-
-          const qAvg = meanOf((termData.labQuizzes || []).map(function (v) { return parseSmartScore(v).value; }));
-          const cpc = parseSmartScore(termData.cpc).value;
-          const lm = parseSmartScore(termData.labManual).value;
-          const formParts = [qAvg, cpc, lm].filter(function (v) { return v !== null; });
-          const c = formParts.length ? (formParts.reduce(function (a, b) { return a + b; }, 0) / formParts.length) : null;
-
-          const pe = parseSmartScore(termData.pe).value;
-          const we = parseSmartScore(termData.we).value;
-          const examAvg = meanOf([pe, we]);
-
-          const lab = computeWeightedPair(c, 0.35, examAvg, 0.65);
-          const rawTerm = computeWeightedPair(lec, lw, lab, labw);
-
-          return {
-            lec: lec !== null ? round2(lec) : null,
-            lab: lab !== null ? round2(lab) : null,
-            term: rawTerm !== null ? round2(rawTerm) : null,
-            lecWeight: lw, labWeight: labw,
-            lecContrib: lec !== null ? round2(lec * lw) : null,
-            labContrib: lab !== null ? round2(lab * labw) : null,
-            d: {
-              lecSplit: false,
-              lecEvalsAvg: eAvg !== null ? round1(eAvg) : null,
-              lecFormToLec: eAvg !== null ? round2(eAvg * 0.35) : null,
-              lecFormToTerm: eAvg !== null ? round2(eAvg * 0.35 * lw) : null,
-              lecExamVal: le,
-              lecExamToLec: le !== null ? round2(le * 0.65) : null,
-              lecExamToTerm: le !== null ? round2(le * 0.65 * lw) : null,
-              labEvalsAvg: qAvg !== null ? round1(qAvg) : null,
-              labFormCount: formParts.length,
-              labFormAvg: c !== null ? round1(c) : null,
-              labFormToLab: c !== null ? round2(c * 0.35) : null,
-              labFormToTerm: c !== null ? round2(c * 0.35 * labw) : null,
-              labExamAvg: examAvg !== null ? round1(examAvg) : null,
-              labExamToLab: examAvg !== null ? round2(examAvg * 0.65) : null,
-              labExamToTerm: examAvg !== null ? round2(examAvg * 0.65 * labw) : null
-            }
-          };
-        }
-
-        if (sub.type === 'micro_para') {
-          const lw = 0.60, labw = 0.40;
-          const eAvg = meanOf((termData.lecEvals || []).map(function (v) { return parseSmartScore(v).value; }));
-          const le = parseSmartScore(termData.lecExam).value;
-          const lec = computeWeightedPair(eAvg, 0.35, le, 0.65);
-
-          const labEvalAvg = meanOf((termData.labEvals || []).map(function (v) { return parseSmartScore(v).value; }));
-          const sgd = parseSmartScore(termData.sgd).value;
-          const manual = parseSmartScore(termData.labManual).value;
-          const formParts = [labEvalAvg, sgd, manual].filter(function (v) { return v !== null; });
-          const labForm = formParts.length ? (formParts.reduce(function (a, b) { return a + b; }, 0) / formParts.length) : null;
-
-          const written = parseSmartScore(termData.writtenLab).value;
-          const moving = parseSmartScore(termData.movingLab).value;
-          const labExam = meanOf([written, moving]);
-
-          const lab = computeWeightedPair(labForm, 0.35, labExam, 0.65);
-          const rawTerm = computeWeightedPair(lec, lw, lab, labw);
-
-          return {
-            lec: lec !== null ? round2(lec) : null,
-            lab: lab !== null ? round2(lab) : null,
-            term: rawTerm !== null ? round2(rawTerm) : null,
-            lecWeight: lw, labWeight: labw,
-            lecContrib: lec !== null ? round2(lec * lw) : null,
-            labContrib: lab !== null ? round2(lab * labw) : null,
-            d: {
-              lecSplit: false,
-              lecEvalsAvg: eAvg !== null ? round1(eAvg) : null,
-              lecFormToLec: eAvg !== null ? round2(eAvg * 0.35) : null,
-              lecFormToTerm: eAvg !== null ? round2(eAvg * 0.35 * lw) : null,
-              lecExamVal: le,
-              lecExamToLec: le !== null ? round2(le * 0.65) : null,
-              lecExamToTerm: le !== null ? round2(le * 0.65 * lw) : null,
-              labEvalsAvg: labEvalAvg !== null ? round1(labEvalAvg) : null,
-              labFormCount: formParts.length,
-              labFormAvg: labForm !== null ? round1(labForm) : null,
-              labFormToLab: labForm !== null ? round2(labForm * 0.35) : null,
-              labFormToTerm: labForm !== null ? round2(labForm * 0.35 * labw) : null,
-              labExamAvg: labExam !== null ? round1(labExam) : null,
-              labExamToLab: labExam !== null ? round2(labExam * 0.65) : null,
-              labExamToTerm: labExam !== null ? round2(labExam * 0.65 * labw) : null
-            }
-          };
-        }
-
-        if (sub.type === 'cat1_1') {
-          const lw = 0.65, labw = 0.35;
-          const lf = computeFormative(termData.lecSplitMode, termData.lecEvals, termData.lecLongExams);
-          const le = parseSmartScore(termData.lecExam).value;
-          const lec = computeWeightedPair(lf.combined, 0.35, le, 0.65);
-
-          const labf = computeFormative(termData.labSplitMode, termData.labEvals, termData.labLongExams);
-          const labEx = parseSmartScore(termData.labExam).value;
-          const lab = computeWeightedPair(labf.combined, 0.35, labEx, 0.65);
-
-          const rawTerm = computeWeightedPair(lec, lw, lab, labw);
-
-          return {
-            lec: lec !== null ? round2(lec) : null,
-            lab: lab !== null ? round2(lab) : null,
-            term: rawTerm !== null ? round2(rawTerm) : null,
-            lecWeight: lw, labWeight: labw,
-            lecContrib: lec !== null ? round2(lec * lw) : null,
-            labContrib: lab !== null ? round2(lab * labw) : null,
-            d: {
-              lecSplit: !!termData.lecSplitMode,
-              lecEvalsAvg: lf.shortAvg !== null ? round1(lf.shortAvg) : null,
-              lecLongAvg: lf.longAvg !== null ? round1(lf.longAvg) : null,
-              lecShortToLec: lf.shortAvg !== null ? round2(lf.shortAvg * 0.1225) : null,
-              lecLongToLec: lf.longAvg !== null ? round2(lf.longAvg * 0.2275) : null,
-              lecFormAvg: lf.combined !== null ? round1(lf.combined) : null,
-              lecFormToLec: lf.combined !== null ? round2(lf.combined * 0.35) : null,
-              lecFormToTerm: lf.combined !== null ? round2(lf.combined * 0.35 * lw) : null,
-              lecExamVal: le,
-              lecExamToLec: le !== null ? round2(le * 0.65) : null,
-              lecExamToTerm: le !== null ? round2(le * 0.65 * lw) : null,
-              labSplit: !!termData.labSplitMode,
-              labEvalsAvg: labf.shortAvg !== null ? round1(labf.shortAvg) : null,
-              labLongAvg: labf.longAvg !== null ? round1(labf.longAvg) : null,
-              labShortToLab: labf.shortAvg !== null ? round2(labf.shortAvg * 0.1225) : null,
-              labLongToLab: labf.longAvg !== null ? round2(labf.longAvg * 0.2275) : null,
-              labFormAvg: labf.combined !== null ? round1(labf.combined) : null,
-              labFormToLab: labf.combined !== null ? round2(labf.combined * 0.35) : null,
-              labFormToTerm: labf.combined !== null ? round2(labf.combined * 0.35 * labw) : null,
-              labExamAvg: labEx !== null ? round1(labEx) : null,
-              labExamToLab: labEx !== null ? round2(labEx * 0.65) : null,
-              labExamToTerm: labEx !== null ? round2(labEx * 0.65 * labw) : null
-            }
-          };
-        }
-
-        if (sub.type === 'asm2') {
-          const lw = 0.60, labw = 0.40;
-          const lf = computeFormative(termData.lecSplitMode, termData.lecEvals, termData.lecLongExams);
-          const le = parseSmartScore(termData.lecExam).value;
-          const lec = computeWeightedPair(lf.combined, 0.35, le, 0.65);
-
-          const lab = meanOf((termData.labDemos || []).map(function (v) { return parseSmartScore(v).value; }));
-          const rawTerm = computeWeightedPair(lec, lw, lab, labw);
-
-          return {
-            lec: lec !== null ? round2(lec) : null,
-            lab: lab !== null ? round2(lab) : null,
-            term: rawTerm !== null ? round2(rawTerm) : null,
-            lecWeight: lw, labWeight: labw,
-            lecContrib: lec !== null ? round2(lec * lw) : null,
-            labContrib: lab !== null ? round2(lab * labw) : null,
-            d: {
-              lecSplit: !!termData.lecSplitMode,
-              lecEvalsAvg: lf.shortAvg !== null ? round1(lf.shortAvg) : null,
-              lecLongAvg: lf.longAvg !== null ? round1(lf.longAvg) : null,
-              lecShortToLec: lf.shortAvg !== null ? round2(lf.shortAvg * 0.1225) : null,
-              lecLongToLec: lf.longAvg !== null ? round2(lf.longAvg * 0.2275) : null,
-              lecFormAvg: lf.combined !== null ? round1(lf.combined) : null,
-              lecFormToLec: lf.combined !== null ? round2(lf.combined * 0.35) : null,
-              lecFormToTerm: lf.combined !== null ? round2(lf.combined * 0.35 * lw) : null,
-              lecExamVal: le,
-              lecExamToLec: le !== null ? round2(le * 0.65) : null,
-              lecExamToTerm: le !== null ? round2(le * 0.65 * lw) : null,
-              labDemosAvg: lab !== null ? round1(lab) : null
-            }
-          };
-        }
-
-        // lec_only
-        const lw = 1.0;
-        const lf = computeFormative(termData.lecSplitMode, termData.lecEvals, termData.lecLongExams);
-        const le = parseSmartScore(termData.lecExam).value;
-        const lec = computeWeightedPair(lf.combined, 0.35, le, 0.65);
-
-        return {
-          lec: lec !== null ? round2(lec) : null,
-          lab: null,
-          term: lec !== null ? round2(lec) : null,
-          lecWeight: lw, labWeight: 0,
-          lecContrib: lec !== null ? round2(lec) : null,
-          labContrib: null,
-          d: {
-            lecSplit: !!termData.lecSplitMode,
-            lecEvalsAvg: lf.shortAvg !== null ? round1(lf.shortAvg) : null,
-            lecLongAvg: lf.longAvg !== null ? round1(lf.longAvg) : null,
-            lecShortToLec: lf.shortAvg !== null ? round2(lf.shortAvg * 0.1225) : null,
-            lecLongToLec: lf.longAvg !== null ? round2(lf.longAvg * 0.2275) : null,
-            lecFormAvg: lf.combined !== null ? round1(lf.combined) : null,
-            lecFormToLec: lf.combined !== null ? round2(lf.combined * 0.35) : null,
-            lecFormToTerm: lf.combined !== null ? round2(lf.combined * 0.35) : null,
-            lecExamVal: le,
-            lecExamToLec: le !== null ? round2(le * 0.65) : null,
-            lecExamToTerm: le !== null ? round2(le * 0.65) : null
-          }
+          termGrade: null
         };
+
+        // --- Lecture Component ---
+        if (res.lecSplit) {
+          res.lecQuizAvg = meanOfArray(termData.lecQuizzes);
+          res.lecLongAvg = meanOfArray(termData.lecLongExams);
+          if (res.lecQuizAvg !== null && res.lecLongAvg !== null) {
+            res.lecFormAvg = res.lecQuizAvg * 0.35 + res.lecLongAvg * 0.65;
+          } else if (res.lecQuizAvg !== null) {
+            res.lecFormAvg = res.lecQuizAvg;
+          } else if (res.lecLongAvg !== null) {
+            res.lecFormAvg = res.lecLongAvg;
+          }
+        } else {
+          res.lecFormAvg = meanOfArray(termData.lecEvals);
+        }
+
+        const lecExamParsed = parseScore(termData.lecExam);
+        res.lecExamVal = lecExamParsed.valid ? lecExamParsed.value : null;
+
+        if (res.lecFormAvg !== null) {
+          res.lecFormToLec = res.lecFormAvg * 0.35;
+          res.lecFormToTerm = res.lecFormToLec * sub.lecWeight;
+        }
+        if (res.lecExamVal !== null) {
+          res.lecExamToLec = res.lecExamVal * 0.65;
+          res.lecExamToTerm = res.lecExamToLec * sub.lecWeight;
+        }
+
+        if (res.lecFormAvg !== null && res.lecExamVal !== null) {
+          res.lecGrade = round2(res.lecFormAvg * 0.35 + res.lecExamVal * 0.65);
+        } else if (res.lecFormAvg !== null) {
+          res.lecGrade = round2(res.lecFormAvg);
+        } else if (res.lecExamVal !== null) {
+          res.lecGrade = round2(res.lecExamVal);
+        }
+
+        if (res.lecGrade !== null) {
+          res.lecToTerm = round2(res.lecGrade * sub.lecWeight);
+        }
+
+        // --- Laboratory Component ---
+        if (sub.type === 'micropara') {
+          res.labEvalsAvg = meanOfArray(termData.labEvals);
+          const sgdP = parseScore(termData.sgd);
+          const manP = parseScore(termData.labManual);
+          const parts = [];
+          if (res.labEvalsAvg !== null) parts.push(res.labEvalsAvg);
+          if (sgdP.valid) parts.push(sgdP.value);
+          if (manP.valid) parts.push(manP.value);
+          res.labFormCount = parts.length;
+          if (parts.length > 0) {
+            res.labFormAvg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
+          }
+
+          const wrP = parseScore(termData.writtenLab);
+          const mvP = parseScore(termData.movingLab);
+          const examParts = [];
+          if (wrP.valid) examParts.push(wrP.value);
+          if (mvP.valid) examParts.push(mvP.value);
+          if (examParts.length > 0) {
+            res.labExamAvg = examParts.reduce(function (a, b) { return a + b; }, 0) / examParts.length;
+          }
+        } else if (sub.type === 'genpath') {
+          res.labEvalsAvg = meanOfArray(termData.labQuizzes);
+          const cpcP = parseScore(termData.cpc);
+          const manP = parseScore(termData.labManual);
+          const parts = [];
+          if (res.labEvalsAvg !== null) parts.push(res.labEvalsAvg);
+          if (cpcP.valid) parts.push(cpcP.value);
+          if (manP.valid) parts.push(manP.value);
+          res.labFormCount = parts.length;
+          if (parts.length > 0) {
+            res.labFormAvg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
+          }
+
+          const peP = parseScore(termData.pe);
+          const weP = parseScore(termData.we);
+          const examParts = [];
+          if (peP.valid) examParts.push(peP.value);
+          if (weP.valid) examParts.push(weP.value);
+          if (examParts.length > 0) {
+            res.labExamAvg = examParts.reduce(function (a, b) { return a + b; }, 0) / examParts.length;
+          }
+        } else if (sub.type === 'standard_lab') {
+          if (res.labSplit) {
+            res.labQuizAvg = meanOfArray(termData.labQuizzes);
+            res.labLongAvg = meanOfArray(termData.labLongExams);
+            if (res.labQuizAvg !== null && res.labLongAvg !== null) {
+              res.labFormAvg = res.labQuizAvg * 0.35 + res.labLongAvg * 0.65;
+            } else if (res.labQuizAvg !== null) {
+              res.labFormAvg = res.labQuizAvg;
+            } else if (res.labLongAvg !== null) {
+              res.labFormAvg = res.labLongAvg;
+            }
+          } else {
+            res.labFormAvg = meanOfArray(termData.labEvals);
+          }
+          const labExamP = parseScore(termData.labExam);
+          res.labExamAvg = labExamP.valid ? labExamP.value : null;
+        } else if (sub.type === 'asm2') {
+          const rdAvg = meanOfArray(termData.retDemos);
+          if (rdAvg !== null) {
+            res.labFormAvg = rdAvg;
+            res.labGrade = round2(rdAvg);
+          }
+        }
+
+        if (sub.labWeight > 0 && sub.type !== 'asm2') {
+          if (res.labFormAvg !== null) {
+            res.labFormToLab = res.labFormAvg * 0.35;
+            res.labFormToTerm = res.labFormToLab * sub.labWeight;
+          }
+          if (res.labExamAvg !== null) {
+            res.labExamToLab = res.labExamAvg * 0.65;
+            res.labExamToTerm = res.labExamToLab * sub.labWeight;
+          }
+          if (res.labFormAvg !== null && res.labExamAvg !== null) {
+            res.labGrade = round2(res.labFormAvg * 0.35 + res.labExamAvg * 0.65);
+          } else if (res.labFormAvg !== null) {
+            res.labGrade = round2(res.labFormAvg);
+          } else if (res.labExamAvg !== null) {
+            res.labGrade = round2(res.labExamAvg);
+          }
+        }
+
+        if (res.labGrade !== null && sub.labWeight > 0) {
+          res.labToTerm = round2(res.labGrade * sub.labWeight);
+        }
+
+        // --- Term Grade ---
+        if (sub.labWeight === 0) {
+          res.termGrade = res.lecGrade;
+        } else {
+          if (res.lecGrade !== null && res.labGrade !== null) {
+            res.termGrade = round2(res.lecGrade * sub.lecWeight + res.labGrade * sub.labWeight);
+          } else if (res.lecGrade !== null) {
+            res.termGrade = res.lecGrade;
+          } else if (res.labGrade !== null) {
+            res.termGrade = res.labGrade;
+          }
+        }
+
+        return res;
       }
 
-      function computeSemesterSummary(sub, semKey) {
-        const semData = state[sub.id] && state[sub.id][semKey];
+      function computeSemester(sub, semData) {
         if (!semData) {
-          return { prelim: null, midterm: null, prefinal: null, finalExam: null, termAvg: null, semGrade: null, inProgress: false };
+          return { prelim: null, midterm: null, prefinal: null, termsMean: null, finalExam: null, semGrade: null, inProgress: false };
         }
-        const prelim = computeTermBreakdown(sub, semData.prelim).term;
-        const midterm = computeTermBreakdown(sub, semData.midterm).term;
-        const prefinal = computeTermBreakdown(sub, semData.prefinal).term;
-        const finalExam = parseSmartScore(semData.finalExam).value;
+        const prelim = computeTermDetailed(sub, semData.prelim).termGrade;
+        const midterm = computeTermDetailed(sub, semData.midterm).termGrade;
+        const prefinal = computeTermDetailed(sub, semData.prefinal).termGrade;
 
-        const terms = [prelim, midterm, prefinal].filter(function (v) { return v !== null; });
-        const termAvg = terms.length ? round2(terms.reduce(function (a, b) { return a + b; }, 0) / terms.length) : null;
+        const validTerms = [prelim, midterm, prefinal].filter(function (v) { return v !== null; });
+        const termsMean = validTerms.length > 0
+          ? validTerms.reduce(function (a, b) { return a + b; }, 0) / validTerms.length
+          : null;
+
+        const finalP = parseScore(semData.finalExam);
+        const finalExam = finalP.valid ? finalP.value : null;
 
         let semGrade = null;
         let inProgress = false;
-        if (termAvg !== null && finalExam !== null) {
-          semGrade = round2((termAvg * 0.80) + (finalExam * 0.20));
-          inProgress = terms.length < 3;
-        } else if (termAvg !== null) {
-          semGrade = termAvg;
+
+        if (termsMean !== null && finalExam !== null) {
+          semGrade = round2(termsMean * 0.80 + finalExam * 0.20);
+          inProgress = validTerms.length < 3;
+        } else if (termsMean !== null) {
+          semGrade = round2(termsMean);
           inProgress = true;
         } else if (finalExam !== null) {
           semGrade = round2(finalExam);
           inProgress = true;
         }
 
-        return { prelim: prelim, midterm: midterm, prefinal: prefinal, finalExam: finalExam, termAvg: termAvg, semGrade: semGrade, inProgress: inProgress };
+        return { prelim: prelim, midterm: midterm, prefinal: prefinal, termsMean: termsMean, finalExam: finalExam, semGrade: semGrade, inProgress: inProgress };
       }
 
-      function computeCourseSummary(sub) {
-        const s1 = sub.sem1Hrs > 0 ? computeSemesterSummary(sub, 'sem1') : null;
-        const s2 = sub.sem2Hrs > 0 ? computeSemesterSummary(sub, 'sem2') : null;
+      function computeSubject(sub) {
+        const subData = appData[sub.id];
+        const s1 = computeSemester(sub, subData.sem1);
+        const s2 = computeSemester(sub, subData.sem2);
+
         let courseGrade = null;
         let inProgress = false;
 
         if (sub.sem1Hrs > 0 && sub.sem2Hrs > 0) {
-          const g1 = s1.semGrade;
-          const g2 = s2.semGrade;
-          if (g1 !== null && g2 !== null) {
-            courseGrade = sub.semWeights
-              ? round2((g1 * sub.semWeights.sem1) + (g2 * sub.semWeights.sem2))
-              : round2((g1 + g2) / 2);
+          if (s1.semGrade !== null && s2.semGrade !== null) {
+            if (sub.id === 'micro_para') {
+              courseGrade = round2(s1.semGrade * 0.60 + s2.semGrade * 0.40);
+            } else {
+              courseGrade = round2((s1.semGrade + s2.semGrade) / 2);
+            }
             inProgress = s1.inProgress || s2.inProgress;
-          } else if (g1 !== null) {
-            courseGrade = g1;
+          } else if (s1.semGrade !== null) {
+            courseGrade = s1.semGrade;
             inProgress = true;
-          } else if (g2 !== null) {
-            courseGrade = g2;
+          } else if (s2.semGrade !== null) {
+            courseGrade = s2.semGrade;
             inProgress = true;
           }
         } else if (sub.sem1Hrs > 0) {
           courseGrade = s1.semGrade;
           inProgress = s1.inProgress;
-        } else if (sub.sem2Hrs > 0) {
+        } else {
           courseGrade = s2.semGrade;
           inProgress = s2.inProgress;
         }
 
-        return { s1: s1, s2: s2, courseGrade: courseGrade, inProgress: inProgress };
+        return { sem1: s1, sem2: s2, courseGrade: courseGrade, inProgress: inProgress };
       }
 
       function computeAllGWA() {
-        let ySum = 0, yHrs = 0;
-        let s1Sum = 0, s1Hrs = 0;
-        let s2Sum = 0, s2Hrs = 0;
+        let yearWeighted = 0, yearHrs = 0;
+        let sem1Weighted = 0, sem1Hrs = 0;
+        let sem2Weighted = 0, sem2Hrs = 0;
         let gradedCount = 0, passingCount = 0;
+        const results = {};
 
         SUBJECTS.forEach(function (sub) {
-          const res = computeCourseSummary(sub);
-          if (res.courseGrade !== null) {
-            ySum += res.courseGrade * sub.totalHrs;
-            yHrs += sub.totalHrs;
+          const r = computeSubject(sub);
+          results[sub.id] = r;
+
+          if (r.courseGrade !== null) {
+            yearWeighted += r.courseGrade * sub.totalHrs;
+            yearHrs += sub.totalHrs;
             gradedCount++;
-            if (res.courseGrade >= PASSING_GRADE) passingCount++;
+            if (r.courseGrade >= PASSING_GRADE) passingCount++;
           }
-          if (sub.sem1Hrs > 0 && res.s1 && res.s1.semGrade !== null) {
-            s1Sum += res.s1.semGrade * sub.sem1Hrs;
-            s1Hrs += sub.sem1Hrs;
+          if (sub.sem1Hrs > 0 && r.sem1.semGrade !== null) {
+            sem1Weighted += r.sem1.semGrade * sub.sem1Hrs;
+            sem1Hrs += sub.sem1Hrs;
           }
-          if (sub.sem2Hrs > 0 && res.s2 && res.s2.semGrade !== null) {
-            s2Sum += res.s2.semGrade * sub.sem2Hrs;
-            s2Hrs += sub.sem2Hrs;
+          if (sub.sem2Hrs > 0 && r.sem2.semGrade !== null) {
+            sem2Weighted += r.sem2.semGrade * sub.sem2Hrs;
+            sem2Hrs += sub.sem2Hrs;
           }
         });
 
         return {
-          yearlyGWA: yHrs > 0 ? round2(ySum / yHrs) : null,
-          yearlyHrs: yHrs,
-          sem1GWA: s1Hrs > 0 ? round2(s1Sum / s1Hrs) : null,
-          sem1Hrs: s1Hrs,
-          sem2GWA: s2Hrs > 0 ? round2(s2Sum / s2Hrs) : null,
-          sem2Hrs: s2Hrs,
+          yearGwa: yearHrs > 0 ? round2(yearWeighted / yearHrs) : null,
+          yearHrs: yearHrs,
+          sem1Gwa: sem1Hrs > 0 ? round2(sem1Weighted / sem1Hrs) : null,
+          sem1Hrs: sem1Hrs,
+          sem2Gwa: sem2Hrs > 0 ? round2(sem2Weighted / sem2Hrs) : null,
+          sem2Hrs: sem2Hrs,
           gradedCount: gradedCount,
-          passingCount: passingCount
+          passingCount: passingCount,
+          results: results
         };
       }
 
       // =========================================================================
-      // 5. FORMATTING HELPERS
+      // 5. APPLICATION STATE
       // =========================================================================
-      function fmt1(v) { return (v !== null && v !== undefined) ? v.toFixed(1) + '%' : '--'; }
-      function fmt2(v) { return (v !== null && v !== undefined) ? v.toFixed(2) + '%' : '--'; }
-      function gradeCls(v) { return v === null ? 'text-muted' : (v >= PASSING_GRADE ? 'text-pass' : 'text-fail'); }
+      let appData = loadData();
+      let activeView = 'dashboard';
+      let tableMode = 'sem1';
+      let calcSubjectId = 'gen_path';
+      let calcSem = 'sem1';
+      let calcTerm = 'prelim';
+      let baselineGwa = null;
+      let sandboxGrades = {};
 
-      function escapeAttr(str) {
-        return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
-
-      function formatSmartBadge(parsed) {
-        if (parsed.invalid) {
-          return '<span class="badge badge-err">' + parsed.warn + '</span>';
-        }
-        if (parsed.value === null) {
-          return '<span class="text-muted">--</span>';
-        }
-        if (parsed.isFraction) {
-          return '<span class="badge badge-base40 tabular">Base 40 &rarr; ' + parsed.value.toFixed(1) + '%</span>';
-        }
-        if (parsed.warn) {
-          return '<span class="badge badge-warn tabular">' + parsed.value.toFixed(1) + '% (' + parsed.warn + ')</span>';
-        }
-        return '<span class="badge badge-direct tabular">Direct % &rarr; ' + parsed.value.toFixed(1) + '%</span>';
-      }
-
-      function setStatusBadge(el, val, isDark) {
-        if (!el) return;
-        if (val === null) {
-          el.classList.add('hidden');
-          return;
-        }
-        el.classList.remove('hidden');
-        const pass = val >= PASSING_GRADE;
-        el.textContent = pass ? 'PASSING' : 'FAILING';
-        el.className = 'badge ' + (isDark ? (pass ? 'badge-pass-dark' : 'badge-fail-dark') : (pass ? 'badge-pass' : 'badge-fail'));
+      function getSubjectById(id) {
+        return SUBJECTS.find(function (s) { return s.id === id; }) || SUBJECTS[0];
       }
 
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.remove('hidden');
-        clearTimeout(el._t);
-        el._t = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2600);
       }
 
       // =========================================================================
-      // 6. TAB 1 RENDERER: GWA & MASTER TABLE
+      // 6. VIEW 1: DASHBOARD & MASTER TABLE
       // =========================================================================
+      function setKpiBadge(el, val, dark) {
+        if (val === null) {
+          el.className = 'badge hidden';
+          el.textContent = '';
+          return;
+        }
+        const pass = val >= PASSING_GRADE;
+        el.className = 'badge ' + (dark ? (pass ? 'badge-pass-dark' : 'badge-fail-dark') : (pass ? 'badge-pass' : 'badge-fail'));
+        el.textContent = pass ? 'PASSING' : 'FAILING';
+      }
+
       function renderDashboard() {
         const gwa = computeAllGWA();
-        document.getElementById('kpi-year-gwa').textContent = fmt2(gwa.yearlyGWA);
-        document.getElementById('kpi-year-hrs').textContent = gwa.yearlyHrs.toLocaleString() + ' / 1,242 hrs';
-        setStatusBadge(document.getElementById('kpi-year-badge'), gwa.yearlyGWA, true);
 
-        document.getElementById('kpi-sem1-gwa').textContent = fmt2(gwa.sem1GWA);
-        document.getElementById('kpi-sem1-hrs').textContent = gwa.sem1Hrs + ' / 603 hrs';
-        setStatusBadge(document.getElementById('kpi-sem1-badge'), gwa.sem1GWA, false);
+        document.getElementById('kpi-year-gwa').textContent = fmt2(gwa.yearGwa);
+        document.getElementById('kpi-year-hrs').textContent = gwa.yearHrs.toLocaleString() + ' / 1,242 hrs';
+        setKpiBadge(document.getElementById('kpi-year-badge'), gwa.yearGwa, true);
 
-        document.getElementById('kpi-sem2-gwa').textContent = fmt2(gwa.sem2GWA);
-        document.getElementById('kpi-sem2-hrs').textContent = gwa.sem2Hrs + ' / 639 hrs';
-        setStatusBadge(document.getElementById('kpi-sem2-badge'), gwa.sem2GWA, false);
+        document.getElementById('kpi-sem1-gwa').textContent = fmt2(gwa.sem1Gwa);
+        document.getElementById('kpi-sem1-hrs').textContent = gwa.sem1Hrs.toLocaleString() + ' / 603 hrs';
+        setKpiBadge(document.getElementById('kpi-sem1-badge'), gwa.sem1Gwa, false);
+
+        document.getElementById('kpi-sem2-gwa').textContent = fmt2(gwa.sem2Gwa);
+        document.getElementById('kpi-sem2-hrs').textContent = gwa.sem2Hrs.toLocaleString() + ' / 639 hrs';
+        setKpiBadge(document.getElementById('kpi-sem2-badge'), gwa.sem2Gwa, false);
 
         document.getElementById('kpi-passing-count').textContent = gwa.passingCount + ' / ' + gwa.gradedCount;
 
         const thead = document.getElementById('master-thead');
         const tbody = document.getElementById('master-tbody');
 
-        if (tableMode === 'year') {
+        if (tableMode === 'sem1' || tableMode === 'sem2') {
+          const isS1 = tableMode === 'sem1';
           thead.innerHTML =
             '<tr>' +
-              '<th>Subject &amp; Hours</th>' +
-              '<th>Weight</th>' +
+              '<th>Subject</th>' +
+              '<th>Hours / Wt</th>' +
+              '<th>Prelim</th>' +
+              '<th>Midterm</th>' +
+              '<th>Pre-Final</th>' +
+              '<th>Final Exam</th>' +
+              '<th>' + (isS1 ? '1st Sem Grade' : '2nd Sem Grade') + '</th>' +
+              '<th>Course Grade</th>' +
+            '</tr>';
+
+          tbody.innerHTML = SUBJECTS.map(function (sub) {
+            const hrs = isS1 ? sub.sem1Hrs : sub.sem2Hrs;
+            const r = gwa.results[sub.id];
+            const semR = isS1 ? r.sem1 : r.sem2;
+            const available = hrs > 0;
+
+            function gradeCell(val, termKey) {
+              if (!available) return '<td class="text-muted">&mdash;</td>';
+              const cls = val === null ? 'text-muted' : (val >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+              return '<td class="clickable-cell tabular ' + cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="' + tableMode + '" data-jump-term="' + termKey + '">' + fmt2(val) + '</td>';
+            }
+
+            const finalCls = semR.finalExam === null ? 'text-muted' : (semR.finalExam >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            const semCls = semR.semGrade === null ? 'text-muted' : (semR.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            const courseCls = r.courseGrade === null ? 'text-muted' : (r.courseGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+
+            return '<tr>' +
+              '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (available ? tableMode : (isS1 ? 'sem2' : 'sem1')) + '" data-jump-term="prelim">' +
+                '<div class="sub-name">' + sub.name + '</div>' +
+                '<div class="sub-meta">' + (isS1 ? sub.sem1Split : sub.sem2Split) + '</div>' +
+              '</td>' +
+              '<td class="tabular"><div style="font-weight:600;">' + (available ? hrs + 'h' : '—') + '</div><div class="sub-meta">' + sub.weightPct.toFixed(1) + '% yr</div></td>' +
+              gradeCell(semR.prelim, 'prelim') +
+              gradeCell(semR.midterm, 'midterm') +
+              gradeCell(semR.prefinal, 'prefinal') +
+              '<td class="tabular ' + finalCls + '" style="font-weight:600;">' + (available ? fmt1(semR.finalExam) : '&mdash;') + '</td>' +
+              '<td class="tabular ' + semCls + '" style="font-weight:800;">' + (available ? fmt2(semR.semGrade) + (semR.inProgress && semR.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '') : '&mdash;') + '</td>' +
+              '<td class="tabular ' + courseCls + '" style="font-weight:800;">' + fmt2(r.courseGrade) + '</td>' +
+            '</tr>';
+          }).join('');
+        } else {
+          thead.innerHTML =
+            '<tr>' +
+              '<th>Subject</th>' +
+              '<th>Total Hours</th>' +
+              '<th>Weight %</th>' +
               '<th>1st Sem Grade</th>' +
               '<th>2nd Sem Grade</th>' +
               '<th>Course Grade</th>' +
@@ -1807,168 +1822,132 @@
             '</tr>';
 
           tbody.innerHTML = SUBJECTS.map(function (sub) {
-            const res = computeCourseSummary(sub);
-            const g1 = res.s1 ? res.s1.semGrade : null;
-            const g2 = res.s2 ? res.s2.semGrade : null;
-            const jumpSem = sub.sem1Hrs > 0 ? 'sem1' : 'sem2';
-            const statusHtml = res.courseGrade === null
+            const r = gwa.results[sub.id];
+            const s1Cls = r.sem1.semGrade === null ? 'text-muted' : (r.sem1.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            const s2Cls = r.sem2.semGrade === null ? 'text-muted' : (r.sem2.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            const cCls = r.courseGrade === null ? 'text-muted' : (r.courseGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            const statusHtml = r.courseGrade === null
               ? '<span class="text-muted">--</span>'
-              : (res.courseGrade >= PASSING_GRADE
-                ? '<span class="badge badge-pass">PASSING</span>'
-                : '<span class="badge badge-fail">FAILING</span>');
+              : (r.courseGrade >= PASSING_GRADE ? '<span class="badge badge-pass">PASS</span>' : '<span class="badge badge-fail">FAIL</span>');
 
-            return (
-              '<tr class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + jumpSem + '" data-jump-term="prelim">' +
-                '<td><div class="sub-name">' + sub.name + '</div><div class="sub-meta">' + sub.totalHrs + ' hrs' + (sub.semWeights ? ' &bull; 60% Micro / 40% Para' : '') + '</div></td>' +
-                '<td class="tabular">' + sub.weightPct + '%</td>' +
-                '<td class="tabular ' + (sub.sem1Hrs === 0 ? 'text-muted' : gradeCls(g1)) + '" style="font-weight:700;">' + (sub.sem1Hrs === 0 ? 'N/A' : fmt2(g1)) + '</td>' +
-                '<td class="tabular ' + (sub.sem2Hrs === 0 ? 'text-muted' : gradeCls(g2)) + '" style="font-weight:700;">' + (sub.sem2Hrs === 0 ? 'N/A' : fmt2(g2)) + '</td>' +
-                '<td class="tabular ' + gradeCls(res.courseGrade) + '" style="font-weight:800;">' + fmt2(res.courseGrade) + (res.courseGrade !== null && res.inProgress ? '<span class="badge-prog">In Prog</span>' : '') + '</td>' +
-                '<td>' + statusHtml + '</td>' +
-              '</tr>'
-            );
-          }).join('');
-        } else {
-          const semKey = tableMode;
-          const semLabel = semKey === 'sem1' ? '1st Sem' : '2nd Sem';
-          thead.innerHTML =
-            '<tr>' +
-              '<th>Subject &amp; Weight</th>' +
-              '<th>Prelim</th>' +
-              '<th>Midterm</th>' +
-              '<th>Pre-Final</th>' +
-              '<th>Final (20%)</th>' +
-              '<th>' + semLabel + ' Grade</th>' +
-              '<th>Course Grade</th>' +
+            return '<tr>' +
+              '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (sub.sem1Hrs > 0 ? 'sem1' : 'sem2') + '" data-jump-term="prelim">' +
+                '<div class="sub-name">' + sub.name + '</div>' +
+                '<div class="sub-meta">' + (sub.id === 'micro_para' ? '60% 1st Sem / 40% 2nd Sem' : (sub.sem1Hrs > 0 && sub.sem2Hrs > 0 ? 'Yearly (50/50)' : (sub.sem1Hrs > 0 ? '1st Sem Only' : '2nd Sem Only'))) + '</div>' +
+              '</td>' +
+              '<td class="tabular" style="font-weight:600;">' + sub.totalHrs + ' hrs</td>' +
+              '<td class="tabular" style="font-weight:600;">' + sub.weightPct.toFixed(1) + '%</td>' +
+              '<td class="clickable-cell tabular ' + s1Cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="sem1" data-jump-term="prelim">' + (sub.sem1Hrs > 0 ? fmt2(r.sem1.semGrade) : '&mdash;') + '</td>' +
+              '<td class="clickable-cell tabular ' + s2Cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="sem2" data-jump-term="prelim">' + (sub.sem2Hrs > 0 ? fmt2(r.sem2.semGrade) : '&mdash;') + '</td>' +
+              '<td class="tabular ' + cCls + '" style="font-weight:800;">' + fmt2(r.courseGrade) + '</td>' +
+              '<td>' + statusHtml + '</td>' +
             '</tr>';
-
-          tbody.innerHTML = SUBJECTS.map(function (sub) {
-            const hasSem = (semKey === 'sem1' && sub.sem1Hrs > 0) || (semKey === 'sem2' && sub.sem2Hrs > 0);
-            const res = computeCourseSummary(sub);
-            const sData = semKey === 'sem1' ? res.s1 : res.s2;
-            const hrs = semKey === 'sem1' ? sub.sem1Hrs : sub.sem2Hrs;
-            const split = semKey === 'sem1' ? sub.sem1Split : sub.sem2Split;
-
-            if (!hasSem) {
-              return (
-                '<tr style="background:#fafafa;">' +
-                  '<td><div class="sub-name" style="color:#64748b;">' + sub.name + '</div><div class="sub-meta">Not offered in ' + semLabel + ' &bull; ' + sub.weightPct + '%</div></td>' +
-                  '<td colspan="5" class="text-muted" style="font-style:italic;">Not active this semester</td>' +
-                  '<td class="tabular ' + gradeCls(res.courseGrade) + '" style="font-weight:800;">' + fmt2(res.courseGrade) + '</td>' +
-                '</tr>'
-              );
-            }
-
-            function termCell(val, tKey) {
-              return '<td class="clickable-cell tabular ' + gradeCls(val) + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="' + semKey + '" data-jump-term="' + tKey + '">' + fmt2(val) + '</td>';
-            }
-
-            return (
-              '<tr>' +
-                '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + semKey + '" data-jump-term="prelim">' +
-                  '<div class="sub-name">' + sub.name + '</div>' +
-                  '<div class="sub-meta">' + hrs + ' hrs (' + split + ') &bull; ' + sub.weightPct + '%</div>' +
-                '</td>' +
-                termCell(sData.prelim, 'prelim') +
-                termCell(sData.midterm, 'midterm') +
-                termCell(sData.prefinal, 'prefinal') +
-                '<td class="clickable-cell tabular ' + gradeCls(sData.finalExam) + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="' + semKey + '" data-jump-term="prelim">' + fmt1(sData.finalExam) + '</td>' +
-                '<td class="tabular ' + gradeCls(sData.semGrade) + '" style="font-weight:800;">' + fmt2(sData.semGrade) + (sData.semGrade !== null && sData.inProgress ? '<span class="badge-prog">In Prog</span>' : '') + '</td>' +
-                '<td class="tabular ' + gradeCls(res.courseGrade) + '" style="font-weight:800;">' + fmt2(res.courseGrade) + '</td>' +
-              '</tr>'
-            );
           }).join('');
         }
       }
 
       // =========================================================================
-      // 7. TAB 2 RENDERER: TERM CALCULATOR (STRUCTURE vs IN-PLACE LIVE UPDATE)
+      // 7. VIEW 2: TERM CALCULATOR (FULL STRUCTURE + IN-PLACE LIVE UPDATES)
       // =========================================================================
-      function ensureValidCalcSem() {
-        const sub = getSubject(calcSubId);
-        if (calcSem === 'sem1' && sub.sem1Hrs === 0) calcSem = 'sem2';
-        if (calcSem === 'sem2' && sub.sem2Hrs === 0) calcSem = 'sem1';
-      }
-
-      function renderScoreRow(label, val, attrs, removable) {
-        const parsed = parseSmartScore(val);
+      function renderScoreRow(label, value, dataAttrs, removable) {
         return (
           '<div class="score-row">' +
             '<span class="score-row-label">' + label + '</span>' +
-            '<input type="text" inputmode="decimal" class="smart-input" value="' + escapeAttr(val) + '" ' + attrs + ' placeholder="e.g. 16/20 or 88.0" />' +
-            '<div class="score-badge-slot">' + formatSmartBadge(parsed) + '</div>' +
-            (removable ? '<button type="button" class="btn-remove" ' + attrs + ' title="Remove">&times;</button>' : '') +
+            '<input type="text" inputmode="decimal" class="score-input" value="' + escapeAttr(value) + '" placeholder="e.g. 16/20 or 88.0" ' + dataAttrs + ' />' +
+            '<div class="score-badge-slot">' + renderScoreBadge(value) + '</div>' +
+            (removable ? '<button type="button" class="btn-remove" title="Remove row" ' + dataAttrs + '>&times;</button>' : '') +
           '</div>'
         );
       }
 
-      function renderCalculatorForm() {
-        ensureValidCalcSem();
-        const sub = getSubject(calcSubId);
-        const semData = state[sub.id][calcSem];
-        const termData = semData[calcTerm];
+      function syncCalcSelectors() {
+        const sub = getSubjectById(calcSubjectId);
+        if (calcSem === 'sem1' && sub.sem1Hrs === 0) calcSem = 'sem2';
+        if (calcSem === 'sem2' && sub.sem2Hrs === 0) calcSem = 'sem1';
 
-        document.getElementById('calc-subject').value = calcSubId;
+        document.getElementById('calc-subject').value = calcSubjectId;
 
         document.querySelectorAll('.calc-sem-btn').forEach(function (btn) {
           const s = btn.getAttribute('data-calc-sem');
-          const disabled = (s === 'sem1' && sub.sem1Hrs === 0) || (s === 'sem2' && sub.sem2Hrs === 0);
-          btn.disabled = disabled;
-          btn.classList.toggle('active', !disabled && s === calcSem);
+          const avail = (s === 'sem1' && sub.sem1Hrs > 0) || (s === 'sem2' && sub.sem2Hrs > 0);
+          btn.disabled = !avail;
+          btn.classList.toggle('active', s === calcSem);
         });
 
         document.querySelectorAll('.calc-term-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-calc-term') === calcTerm);
         });
+      }
 
-        const genPathItemLabel = calcTerm === 'prefinal' ? 'CPC' : 'Long Lab Quiz';
-        const formulaDisplay = sub.type === 'gen_path'
-          ? '60% Lec / 40% Lab • Lab: 35% (Lab Quizzes Avg + ' + genPathItemLabel + ' + Lab Manual)/3 + 65% (PE + WE)/2'
+      function renderCalculatorStructure() {
+        syncCalcSelectors();
+        const sub = getSubjectById(calcSubjectId);
+        const semData = appData[sub.id][calcSem];
+        const termData = semData[calcTerm];
+
+        // Dynamic Formula Pill
+        const gpSecondItem = calcTerm === 'prefinal' ? 'CPC' : 'Long Lab Quiz';
+        const formulaDisplay = sub.type === 'genpath'
+          ? '60% Lec / 40% Lab • Lab Formative (35%): (Lab Quizzes Avg + ' + gpSecondItem + ' + Lab Manual) / 3 • Lab Exams (65%): (Practical + Written) / 2'
           : sub.formulaText;
         document.getElementById('calc-formula-wrap').innerHTML =
           '<span class="formula-pill">Formula: ' + formulaDisplay + '</span>';
 
         const grid = document.getElementById('calc-inputs-grid');
-        grid.className = sub.type === 'lec_only' ? 'calc-grid single-col' : 'calc-grid';
+        grid.className = sub.labWeight === 0 ? 'calc-grid single-col' : 'calc-grid';
 
-        // ---- LECTURE CARD ----
-        const supportsLecSplit = (sub.type === 'cat1_1' || sub.type === 'asm2' || sub.type === 'lec_only');
-        const lecSplit = supportsLecSplit && termData.lecSplitMode;
-        const lecPctLabel = sub.type === 'cat1_1' ? '65%' : (sub.type === 'lec_only' ? '100%' : '60%');
+        // --- Lecture Component Card ---
+        const allowLecSplit = sub.type === 'standard_lab' || sub.type === 'asm2' || sub.type === 'lec_only';
+        let lecFormHtml = '';
+        if (allowLecSplit && termData.lecSplit) {
+          lecFormHtml =
+            '<div class="sub-block">' +
+              '<div class="sub-block-head">' +
+                '<span class="sub-block-title">Short Quizzes (35% of 35% Formative)</span>' +
+                '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecQuizzes" style="padding:4px 10px;">+ Add Quiz</button>' +
+              '</div>' +
+              termData.lecQuizzes.map(function (v, i) {
+                return renderScoreRow('Quiz ' + (i + 1), v, 'data-arr="lecQuizzes" data-idx="' + i + '"', termData.lecQuizzes.length > 1);
+              }).join('') +
+            '</div>' +
+            '<div class="sub-block">' +
+              '<div class="sub-block-head">' +
+                '<span class="sub-block-title">Long Exams (65% of 35% Formative)</span>' +
+                '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
+              '</div>' +
+              termData.lecLongExams.map(function (v, i) {
+                return renderScoreRow('Long Exam ' + (i + 1), v, 'data-arr="lecLongExams" data-idx="' + i + '"', termData.lecLongExams.length > 1);
+              }).join('') +
+              '<div id="lec-formative-footer" class="sub-footer tabular"></div>' +
+            '</div>';
+        } else {
+          lecFormHtml =
+            '<div class="sub-block">' +
+              '<div class="sub-block-head">' +
+                '<span class="sub-block-title">Lecture Evals / Quizzes (35%)</span>' +
+                '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecEvals" style="padding:4px 10px;">+ Add Eval</button>' +
+              '</div>' +
+              termData.lecEvals.map(function (v, i) {
+                return renderScoreRow('Eval ' + (i + 1), v, 'data-arr="lecEvals" data-idx="' + i + '"', termData.lecEvals.length > 1);
+              }).join('') +
+              '<div id="lec-formative-footer" class="sub-footer tabular"></div>' +
+            '</div>';
+        }
 
-        let lecHtml =
+        const lecWeightLabel = Math.round(sub.lecWeight * 100) + '% of Term';
+        const lecCardHtml =
           '<div class="comp-card">' +
             '<div style="display:flex;flex-direction:column;gap:16px;">' +
               '<div class="comp-header">' +
                 '<div>' +
-                  '<h3>Lecture Component (' + lecPctLabel + ' of Term)</h3>' +
+                  '<h3>Lecture Component (' + lecWeightLabel + ')</h3>' +
                   '<p>35% Formative Assessments + 65% Lecture Term Exam</p>' +
                 '</div>' +
-                (supportsLecSplit
-                  ? '<label class="split-toggle"><input type="checkbox" data-toggle="lecSplitMode" ' + (lecSplit ? 'checked' : '') + ' /> Split Quizzes (35%) &amp; Long Exams (65%)</label>'
+                (allowLecSplit
+                  ? '<label class="split-toggle"><input type="checkbox" id="toggle-lec-split" ' + (termData.lecSplit ? 'checked' : '') + ' /> Split Quizzes / Long Exams</label>'
                   : '') +
               '</div>' +
-              '<div class="sub-block">' +
-                '<div class="sub-block-head">' +
-                  '<span class="sub-block-title">' + (lecSplit ? 'Short Quizzes / Evals (35% of 35% = 12.25%)' : 'Lecture Evals / Quizzes (35%)') + '</span>' +
-                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecEvals" style="padding:4px 10px;">+ Add Eval</button>' +
-                '</div>' +
-                (termData.lecEvals || []).map(function (v, i) {
-                  return renderScoreRow('Eval ' + (i + 1), v, 'data-arr="lecEvals" data-idx="' + i + '"', termData.lecEvals.length > 1);
-                }).join('') +
-                (lecSplit
-                  ? '<div style="margin-top:8px;padding-top:10px;border-top:1px dashed #e2e8f0;display:flex;flex-direction:column;gap:8px;">' +
-                      '<div class="sub-block-head">' +
-                        '<span class="sub-block-title">Long Exams (65% of 35% = 22.75%)</span>' +
-                        '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
-                      '</div>' +
-                      (termData.lecLongExams || []).map(function (v, i) {
-                        return renderScoreRow('Long Exam ' + (i + 1), v, 'data-arr="lecLongExams" data-idx="' + i + '"', termData.lecLongExams.length > 1);
-                      }).join('') +
-                    '</div>'
-                  : '') +
-                '<div id="lec-formative-footer" class="sub-footer tabular"></div>' +
-              '</div>' +
+              lecFormHtml +
               '<div class="sub-block">' +
                 '<span class="sub-block-title">Lecture Term Exam (65%)</span>' +
                 renderScoreRow('Term Exam', termData.lecExam, 'data-field="lecExam"', false) +
@@ -1978,16 +1957,54 @@
             '<div id="lec-summary-footer" class="comp-summary-footer lec tabular"></div>' +
           '</div>';
 
-        // ---- LABORATORY CARD ----
-        let labHtml = '';
-        if (sub.type === 'micro_para') {
-          labHtml =
+        // --- Laboratory Component Card ---
+        let labCardHtml = '';
+        if (sub.type === 'genpath') {
+          const isPrefinal = calcTerm === 'prefinal';
+          const gpShort = isPrefinal ? 'CPC' : 'Long Lab Quiz';
+          const gpInputLabel = isPrefinal ? 'CPC Grade' : 'Long Lab Quiz';
+          labCardHtml =
             '<div class="comp-card">' +
               '<div style="display:flex;flex-direction:column;gap:16px;">' +
                 '<div class="comp-header">' +
                   '<div>' +
                     '<h3>Laboratory Component (40% of Term)</h3>' +
-                    '<p>35% (Lab Evals Avg + SGD + Manual)/3 &bull; 65% (Written + Moving)/2</p>' +
+                    '<p>35% Lab Formative (Lab Quizzes Avg, ' + gpShort + ', Lab Manual) &bull; 65% Lab Exams (Practical &amp; Written)</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="sub-block">' +
+                  '<div class="sub-block-head">' +
+                    '<span class="sub-block-title">Lab Quizzes (1/3 of Lab Formative)</span>' +
+                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labQuizzes" style="padding:4px 10px;">+ Add Quiz</button>' +
+                  '</div>' +
+                  termData.labQuizzes.map(function (v, i) {
+                    return renderScoreRow('Lab Quiz ' + (i + 1), v, 'data-arr="labQuizzes" data-idx="' + i + '"', termData.labQuizzes.length > 1);
+                  }).join('') +
+                  '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
+                '</div>' +
+                '<div class="sub-block">' +
+                  '<span class="sub-block-title">' + gpShort + ' &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
+                  renderScoreRow(gpInputLabel, termData.cpc, 'data-field="cpc"', false) +
+                  renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
+                  '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+                '</div>' +
+                '<div class="sub-block">' +
+                  '<span class="sub-block-title">Lab Term Exams (65% &mdash; Practical &amp; Written)</span>' +
+                  renderScoreRow('Practical Exam', termData.pe, 'data-field="pe"', false) +
+                  renderScoreRow('Written Exam', termData.we, 'data-field="we"', false) +
+                  '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
+            '</div>';
+        } else if (sub.type === 'micropara') {
+          labCardHtml =
+            '<div class="comp-card">' +
+              '<div style="display:flex;flex-direction:column;gap:16px;">' +
+                '<div class="comp-header">' +
+                  '<div>' +
+                    '<h3>Laboratory Component (40% of Term)</h3>' +
+                    '<p>35% Lab Formative (Lab Evals Avg + SGD + Lab Manual) / 3 &bull; 65% (Written + Moving) / 2</p>' +
                   '</div>' +
                 '</div>' +
                 '<div class="sub-block">' +
@@ -1995,19 +2012,19 @@
                     '<span class="sub-block-title">Lab Evals (1/3 of Lab Formative)</span>' +
                     '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labEvals" style="padding:4px 10px;">+ Add Eval</button>' +
                   '</div>' +
-                  (termData.labEvals || []).map(function (v, i) {
+                  termData.labEvals.map(function (v, i) {
                     return renderScoreRow('Lab Eval ' + (i + 1), v, 'data-arr="labEvals" data-idx="' + i + '"', termData.labEvals.length > 1);
                   }).join('') +
                   '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
                 '</div>' +
                 '<div class="sub-block">' +
-                  '<span class="sub-block-title">SGD &amp; Lab Manual (part of Lab Formative 35%)</span>' +
+                  '<span class="sub-block-title">SGD &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
                   renderScoreRow('SGD Score', termData.sgd, 'data-field="sgd"', false) +
                   renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
                   '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
                 '</div>' +
                 '<div class="sub-block">' +
-                  '<span class="sub-block-title">Lab Term Exams (65% &mdash; Average of Written &amp; Moving)</span>' +
+                  '<span class="sub-block-title">Lab Term Exams (65% &mdash; Written &amp; Moving)</span>' +
                   renderScoreRow('Written Lab', termData.writtenLab, 'data-field="writtenLab"', false) +
                   renderScoreRow('Moving Lab', termData.movingLab, 'data-field="movingLab"', false) +
                   '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
@@ -2015,79 +2032,56 @@
               '</div>' +
               '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
             '</div>';
-        } else if (sub.type === 'gen_path') {
-          const isPrefinal = calcTerm === 'prefinal';
-          const gpShort = isPrefinal ? 'CPC' : 'Long Lab Quiz';
-          const gpInputLabel = isPrefinal ? 'CPC Grade' : 'Long Lab Quiz';
-          labHtml =
-            '<div class="comp-card">' +
-              '<div style="display:flex;flex-direction:column;gap:16px;">' +
-                '<div class="comp-header">' +
-                  '<div>' +
-                    '<h3>Laboratory Component (40% of Term)</h3>' +
-                    '<p>35% C = (Q_avg + ' + gpShort + ' + LM)/3 &bull; 65% Exam_avg = (PE + WE)/2</p>' +
-                  '</div>' +
+        } else if (sub.type === 'standard_lab') {
+          let labFormHtml = '';
+          if (termData.labSplit) {
+            labFormHtml =
+              '<div class="sub-block">' +
+                '<div class="sub-block-head">' +
+                  '<span class="sub-block-title">Quizzes / Lab Manuals / TBL (35% of 35%)</span>' +
+                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labQuizzes" style="padding:4px 10px;">+ Add Item</button>' +
                 '</div>' +
-                '<div class="sub-block">' +
-                  '<div class="sub-block-head">' +
-                    '<span class="sub-block-title">Lab Quizzes (Q_avg &mdash; 1/3 of C)</span>' +
-                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labQuizzes" style="padding:4px 10px;">+ Add Quiz</button>' +
-                  '</div>' +
-                  (termData.labQuizzes || []).map(function (v, i) {
-                    return renderScoreRow('Lab Quiz ' + (i + 1), v, 'data-arr="labQuizzes" data-idx="' + i + '"', termData.labQuizzes.length > 1);
-                  }).join('') +
-                  '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">' + gpShort + ' &amp; Lab Manual (part of C &mdash; 35%)</span>' +
-                  renderScoreRow(gpInputLabel, termData.cpc, 'data-field="cpc"', false) +
-                  renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
-                  '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">Lab Term Exams (65% &mdash; Average of PE &amp; WE)</span>' +
-                  renderScoreRow('Practical (PE)', termData.pe, 'data-field="pe"', false) +
-                  renderScoreRow('Written (WE)', termData.we, 'data-field="we"', false) +
-                  '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
+                termData.labQuizzes.map(function (v, i) {
+                  return renderScoreRow('Lab Quiz ' + (i + 1), v, 'data-arr="labQuizzes" data-idx="' + i + '"', termData.labQuizzes.length > 1);
+                }).join('') +
               '</div>' +
-              '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
-            '</div>';
-        } else if (sub.type === 'cat1_1') {
-          const labSplit = termData.labSplitMode;
-          labHtml =
+              '<div class="sub-block">' +
+                '<div class="sub-block-head">' +
+                  '<span class="sub-block-title">Lab Long Exams (65% of 35%)</span>' +
+                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
+                '</div>' +
+                termData.labLongExams.map(function (v, i) {
+                  return renderScoreRow('Lab Long ' + (i + 1), v, 'data-arr="labLongExams" data-idx="' + i + '"', termData.labLongExams.length > 1);
+                }).join('') +
+                '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+              '</div>';
+          } else {
+            labFormHtml =
+              '<div class="sub-block">' +
+                '<div class="sub-block-head">' +
+                  '<span class="sub-block-title">Lab Formative Assessments (35%)</span>' +
+                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labEvals" style="padding:4px 10px;">+ Add Eval</button>' +
+                '</div>' +
+                termData.labEvals.map(function (v, i) {
+                  return renderScoreRow('Lab Eval ' + (i + 1), v, 'data-arr="labEvals" data-idx="' + i + '"', termData.labEvals.length > 1);
+                }).join('') +
+                '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+              '</div>';
+          }
+
+          labCardHtml =
             '<div class="comp-card">' +
               '<div style="display:flex;flex-direction:column;gap:16px;">' +
                 '<div class="comp-header">' +
                   '<div>' +
-                    '<h3>Laboratory / Practical (35% of Term)</h3>' +
-                    '<p>35% Formative + 65% Lab Term Exam (incl. research output)</p>' +
+                    '<h3>Laboratory Component (35% of Term)</h3>' +
+                    '<p>35% Lab Formative + 65% Lab/Practical Term Exam (incl. research output)</p>' +
                   '</div>' +
-                  '<label class="split-toggle"><input type="checkbox" data-toggle="labSplitMode" ' + (labSplit ? 'checked' : '') + ' /> Split 35/65</label>' +
+                  '<label class="split-toggle"><input type="checkbox" id="toggle-lab-split" ' + (termData.labSplit ? 'checked' : '') + ' /> Split Quizzes / Long Exams</label>' +
                 '</div>' +
+                labFormHtml +
                 '<div class="sub-block">' +
-                  '<div class="sub-block-head">' +
-                    '<span class="sub-block-title">' + (labSplit ? 'Quizzes / Manuals / TBL (12.25%)' : 'Lab Formative Evals (35%)') + '</span>' +
-                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labEvals" style="padding:4px 10px;">+ Add Eval</button>' +
-                  '</div>' +
-                  (termData.labEvals || []).map(function (v, i) {
-                    return renderScoreRow('Lab Eval ' + (i + 1), v, 'data-arr="labEvals" data-idx="' + i + '"', termData.labEvals.length > 1);
-                  }).join('') +
-                  (labSplit
-                    ? '<div style="margin-top:8px;padding-top:10px;border-top:1px dashed #e2e8f0;display:flex;flex-direction:column;gap:8px;">' +
-                        '<div class="sub-block-head">' +
-                          '<span class="sub-block-title">Lab Long Exams (22.75%)</span>' +
-                          '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
-                        '</div>' +
-                        (termData.labLongExams || []).map(function (v, i) {
-                          return renderScoreRow('Long Exam ' + (i + 1), v, 'data-arr="labLongExams" data-idx="' + i + '"', termData.labLongExams.length > 1);
-                        }).join('') +
-                      '</div>'
-                    : '') +
-                  '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">Lab Term Exam / Research Output (65%)</span>' +
+                  '<span class="sub-block-title">Lab / Practical Term Exam (65%)</span>' +
                   renderScoreRow('Lab Exam', termData.labExam, 'data-field="labExam"', false) +
                   '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
                 '</div>' +
@@ -2095,22 +2089,22 @@
               '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
             '</div>';
         } else if (sub.type === 'asm2') {
-          labHtml =
+          labCardHtml =
             '<div class="comp-card">' +
               '<div style="display:flex;flex-direction:column;gap:16px;">' +
                 '<div class="comp-header">' +
                   '<div>' +
-                    '<h3>Practical Component (40% of Term)</h3>' +
+                    '<h3>Laboratory Component (40% of Term)</h3>' +
                     '<p>100% Return Demonstrations &amp; Oral Exams</p>' +
                   '</div>' +
                 '</div>' +
                 '<div class="sub-block">' +
                   '<div class="sub-block-head">' +
-                    '<span class="sub-block-title">Return Demos / Oral Exams</span>' +
-                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labDemos" style="padding:4px 10px;">+ Add Demo</button>' +
+                    '<span class="sub-block-title">Return Demos / Oral Exams (100% of Lab)</span>' +
+                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="retDemos" style="padding:4px 10px;">+ Add Demo</button>' +
                   '</div>' +
-                  (termData.labDemos || []).map(function (v, i) {
-                    return renderScoreRow('Demo / Oral ' + (i + 1), v, 'data-arr="labDemos" data-idx="' + i + '"', termData.labDemos.length > 1);
+                  termData.retDemos.map(function (v, i) {
+                    return renderScoreRow('Return Demo ' + (i + 1), v, 'data-arr="retDemos" data-idx="' + i + '"', termData.retDemos.length > 1);
                   }).join('') +
                   '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
                 '</div>' +
@@ -2119,66 +2113,64 @@
             '</div>';
         }
 
-        grid.innerHTML = lecHtml + labHtml;
+        grid.innerHTML = lecCardHtml + labCardHtml;
 
         const finalInput = document.getElementById('calc-final-exam');
         finalInput.value = semData.finalExam || '';
-        document.getElementById('calc-final-badge').innerHTML = formatSmartBadge(parseSmartScore(semData.finalExam));
+        document.getElementById('calc-final-badge').innerHTML = renderScoreBadge(semData.finalExam);
 
-        updateCalculatorInPlace();
+        updateCalculatorLiveMetrics();
       }
 
-      function updateCalculatorInPlace() {
-        const sub = getSubject(calcSubId);
-        const semData = state[sub.id][calcSem];
-        const tb = computeTermBreakdown(sub, semData[calcTerm]);
-        const d = tb.d || {};
-        const courseRes = computeCourseSummary(sub);
-        const semRes = calcSem === 'sem1' ? courseRes.s1 : courseRes.s2;
+      // Updates all contribution footers, equation bar, and mini table IN-PLACE (no input destruction)
+      function updateCalculatorLiveMetrics() {
+        const sub = getSubjectById(calcSubjectId);
+        const semData = appData[sub.id][calcSem];
+        const termData = semData[calcTerm];
+        const d = computeTermDetailed(sub, termData);
         const gwa = computeAllGWA();
-        const lecPct = Math.round(tb.lecWeight * 100);
-        const labPct = Math.round(tb.labWeight * 100);
+        const subRes = gwa.results[sub.id];
+        const semRes = subRes[calcSem];
 
         // 1. Lecture Sub-Footers
         const lecFormEl = document.getElementById('lec-formative-footer');
         if (lecFormEl) {
-          if (d.lecSplit) {
-            lecFormEl.innerHTML =
-              '<span>Quizzes Avg: <strong>' + fmt1(d.lecEvalsAvg) + '</strong> (' + (d.lecShortToLec !== null ? d.lecShortToLec.toFixed(2) : '--') + '/12.25%) &bull; Long Avg: <strong>' + fmt1(d.lecLongAvg) + '</strong> (' + (d.lecLongToLec !== null ? d.lecLongToLec.toFixed(2) : '--') + '/22.75%)</span>' +
-              '<span>Contributes <span class="hl-indigo">' + (d.lecFormToLec !== null ? d.lecFormToLec.toFixed(2) : '--') + ' / 35%</span> to Lecture (<span class="hl-teal">' + fmt2(d.lecFormToTerm) + '</span> to Term)</span>';
-          } else {
-            lecFormEl.innerHTML =
-              '<span>Evals Avg: <strong>' + fmt1(d.lecEvalsAvg) + '</strong></span>' +
-              '<span>Contributes <span class="hl-indigo">' + (d.lecFormToLec !== null ? d.lecFormToLec.toFixed(2) : '--') + ' / 35%</span> to Lecture (<span class="hl-teal">' + fmt2(d.lecFormToTerm) + '</span> to Term)</span>';
-          }
+          const lecLabel = d.lecSplit
+            ? 'Formative Avg (Q:' + fmt1(d.lecQuizAvg) + ' / L:' + fmt1(d.lecLongAvg) + ')'
+            : 'Lecture Evals Avg';
+          lecFormEl.innerHTML =
+            '<span>' + lecLabel + ': <strong>' + fmt1(d.lecFormAvg) + '</strong></span>' +
+            '<span>Contributes <span class="hl-indigo">' + (d.lecFormToLec !== null ? d.lecFormToLec.toFixed(2) : '--') + ' / 35%</span> to Lec (<span class="hl-indigo">' + fmt2(d.lecFormToTerm) + '</span> to Term)</span>';
         }
 
         const lecExamEl = document.getElementById('lec-exam-footer');
         if (lecExamEl) {
           lecExamEl.innerHTML =
-            '<span>Exam: <strong>' + fmt1(d.lecExamVal) + '</strong></span>' +
-            '<span>Contributes <span class="hl-indigo">' + (d.lecExamToLec !== null ? d.lecExamToLec.toFixed(2) : '--') + ' / 65%</span> to Lecture (<span class="hl-teal">' + fmt2(d.lecExamToTerm) + '</span> to Term)</span>';
+            '<span>Term Exam Score: <strong>' + fmt1(d.lecExamVal) + '</strong></span>' +
+            '<span>Contributes <span class="hl-indigo">' + (d.lecExamToLec !== null ? d.lecExamToLec.toFixed(2) : '--') + ' / 65%</span> to Lec (<span class="hl-indigo">' + fmt2(d.lecExamToTerm) + '</span> to Term)</span>';
         }
 
         const lecSumEl = document.getElementById('lec-summary-footer');
         if (lecSumEl) {
+          const lecPct = Math.round(sub.lecWeight * 100);
+          const lecGradeCls = d.lecGrade === null ? 'text-muted' : (d.lecGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
           lecSumEl.innerHTML =
             '<div>' +
               '<div class="comp-summary-label">Lecture Grade</div>' +
-              '<div class="comp-summary-val ' + gradeCls(tb.lec) + '">' + fmt2(tb.lec) + '</div>' +
+              '<div class="comp-summary-val ' + lecGradeCls + '">' + fmt2(d.lecGrade) + '</div>' +
             '</div>' +
             '<div style="text-align:right;">' +
               '<div class="comp-summary-label">Contributes to Term Grade (' + lecPct + '%)</div>' +
-              '<div class="comp-summary-contrib" style="color:var(--indigo);">' + (tb.lecContrib !== null ? tb.lecContrib.toFixed(2) : '--') + ' / ' + lecPct + '%</div>' +
+              '<div class="comp-summary-contrib" style="color:var(--indigo);">' + (d.lecToTerm !== null ? d.lecToTerm.toFixed(2) : '--') + ' / ' + lecPct + '%</div>' +
             '</div>';
         }
 
         // 2. Laboratory Sub-Footers
         const labEvalsEl = document.getElementById('lab-evals-footer');
         if (labEvalsEl) {
-          const lbl = sub.type === 'gen_path' ? 'Lab Quizzes Avg' : 'Lab Evals Avg';
+          const evTitle = sub.type === 'genpath' ? 'Lab Quizzes Avg' : 'Lab Evals Avg';
           labEvalsEl.innerHTML =
-            '<span>' + lbl + ': <strong>' + fmt1(d.labEvalsAvg) + '</strong></span>' +
+            '<span>' + evTitle + ': <strong>' + fmt1(d.labEvalsAvg) + '</strong></span>' +
             '<span>1/3 of Lab Formative</span>';
         }
 
@@ -2186,22 +2178,22 @@
         if (labFormEl) {
           if (sub.type === 'asm2') {
             labFormEl.innerHTML =
-              '<span>Return Demos / Oral Avg: <strong>' + fmt1(d.labDemosAvg) + '</strong></span>' +
-              '<span>100% of Practical (<span class="hl-teal">' + fmt2(tb.labContrib) + '</span> to Term)</span>';
-          } else if (sub.type === 'micro_para' || sub.type === 'gen_path') {
-            const gpShort = calcTerm === 'prefinal' ? 'CPC' : 'Long Lab Quiz';
-            const formulaLbl = sub.type === 'gen_path' ? '(Q_avg + ' + gpShort + ' + Manual)' : '(Evals + SGD + Manual)';
+              '<span>Return Demos Avg: <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
+              '<span>Contributes <span class="hl-teal">' + fmt2(d.labToTerm) + '</span> to Term</span>';
+          } else if (sub.type === 'genpath' || sub.type === 'micropara') {
             const countTag = d.labFormCount > 0 ? ' [' + d.labFormCount + '/3 entered]' : '';
+            const formTitle = sub.type === 'genpath'
+              ? 'Lab Formative Avg (35%)' + countTag
+              : 'Lab Formative Avg (Evals + SGD + Manual)/3' + countTag;
             labFormEl.innerHTML =
-              '<span>Formative Avg ' + formulaLbl + '/3' + countTag + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
-              '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
-          } else if (d.labSplit) {
-            labFormEl.innerHTML =
-              '<span>Short Avg: <strong>' + fmt1(d.labEvalsAvg) + '</strong> &bull; Long Avg: <strong>' + fmt1(d.labLongAvg) + '</strong></span>' +
+              '<span>' + formTitle + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
               '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
           } else {
+            const formTitle = d.labSplit
+              ? 'Lab Formative Avg (Q:' + fmt1(d.labQuizAvg) + ' / L:' + fmt1(d.labLongAvg) + ')'
+              : 'Lab Formative Avg';
             labFormEl.innerHTML =
-              '<span>Lab Formative Avg: <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
+              '<span>' + formTitle + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
               '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
           }
         }
@@ -2209,367 +2201,411 @@
         const labExamEl = document.getElementById('lab-exam-footer');
         if (labExamEl) {
           labExamEl.innerHTML =
-            '<span>Lab Exams Avg: <strong>' + fmt1(d.labExamAvg) + '</strong></span>' +
+            '<span>Lab Exams Avg (65%): <strong>' + fmt1(d.labExamAvg) + '</strong></span>' +
             '<span>Contributes <span class="hl-teal">' + (d.labExamToLab !== null ? d.labExamToLab.toFixed(2) : '--') + ' / 65%</span> to Lab (<span class="hl-teal">' + fmt2(d.labExamToTerm) + '</span> to Term)</span>';
         }
 
         const labSumEl = document.getElementById('lab-summary-footer');
         if (labSumEl) {
+          const labPct = Math.round(sub.labWeight * 100);
+          const labGradeCls = d.labGrade === null ? 'text-muted' : (d.labGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
           labSumEl.innerHTML =
             '<div>' +
               '<div class="comp-summary-label">Laboratory Grade</div>' +
-              '<div class="comp-summary-val ' + gradeCls(tb.lab) + '">' + fmt2(tb.lab) + '</div>' +
+              '<div class="comp-summary-val ' + labGradeCls + '">' + fmt2(d.labGrade) + '</div>' +
             '</div>' +
             '<div style="text-align:right;">' +
               '<div class="comp-summary-label">Contributes to Term Grade (' + labPct + '%)</div>' +
-              '<div class="comp-summary-contrib" style="color:var(--teal);">' + (tb.labContrib !== null ? tb.labContrib.toFixed(2) : '--') + ' / ' + labPct + '%</div>' +
+              '<div class="comp-summary-contrib" style="color:var(--teal);">' + (d.labToTerm !== null ? d.labToTerm.toFixed(2) : '--') + ' / ' + labPct + '%</div>' +
             '</div>';
         }
 
         // 3. Live Equation & GWA Impact Bar
-        const termLabel = calcTerm === 'prelim' ? 'Prelim' : (calcTerm === 'midterm' ? 'Midterm' : 'Pre-Final');
-        const eqStr = sub.type === 'lec_only'
-          ? 'Lecture Grade (' + fmt2(tb.lecContrib) + ') = '
-          : 'Lecture (' + fmt2(tb.lecContrib) + ') + Lab (' + fmt2(tb.labContrib) + ') = ';
+        const eqBar = document.getElementById('live-equation-bar');
+        const termStatusBadge = d.termGrade === null
+          ? ''
+          : (d.termGrade >= PASSING_GRADE
+            ? '<span class="badge badge-pass-dark" style="margin-left:8px;">PASS</span>'
+            : '<span class="badge badge-fail-dark" style="margin-left:8px;">FAIL</span>');
+
+        const eqFormulaHtml = sub.labWeight === 0
+          ? '<span>Lecture (100%): <strong>' + fmt2(d.lecGrade) + '</strong></span>' +
+            '<span>=</span>' +
+            '<span class="eq-term-grade">' + fmt2(d.termGrade) + '</span>' + termStatusBadge
+          : '<span>Lecture (' + fmt2(d.lecToTerm) + ')</span>' +
+            '<span>+</span>' +
+            '<span>Laboratory (' + fmt2(d.labToTerm) + ')</span>' +
+            '<span>=</span>' +
+            '<span class="eq-term-grade">' + fmt2(d.termGrade) + '</span>' + termStatusBadge;
 
         let deltaHtml = '';
-        if (sessionBaselineGWA !== null && gwa.yearlyGWA !== null) {
-          const diff = round2(gwa.yearlyGWA - sessionBaselineGWA);
+        if (baselineGwa !== null && gwa.yearGwa !== null) {
+          const diff = round2(gwa.yearGwa - baselineGwa);
           if (Math.abs(diff) >= 0.01) {
-            const sign = diff > 0 ? '+' : '';
-            deltaHtml = '<span class="delta-pill ' + (diff > 0 ? 'delta-up' : 'delta-down') + '">' + sign + diff.toFixed(2) + '%</span>';
+            deltaHtml = '<span class="delta-pill ' + (diff > 0 ? 'delta-up' : 'delta-down') + '">' + (diff > 0 ? '+' : '') + diff.toFixed(2) + '%</span>';
           }
         }
 
-        const semGwaVal = calcSem === 'sem1' ? gwa.sem1GWA : gwa.sem2GWA;
-        const statusPill = tb.term !== null
-          ? '<span class="badge ' + (tb.term >= PASSING_GRADE ? 'badge-pass-dark' : 'badge-fail-dark') + '">' + (tb.term >= PASSING_GRADE ? 'PASSING' : 'FAILING') + '</span>'
-          : '';
-
-        document.getElementById('live-equation-bar').innerHTML =
+        eqBar.innerHTML =
           '<div class="eq-left">' +
-            '<span class="eq-eyebrow">' + sub.name + ' &bull; ' + termLabel + ' Term Equation</span>' +
-            '<div class="eq-formula">' +
-              '<span>' + eqStr + '</span>' +
-              '<span class="eq-term-grade">' + fmt2(tb.term) + '</span>' +
-              statusPill +
-            '</div>' +
+            '<span class="eq-eyebrow">' + sub.name + ' &bull; ' + (calcSem === 'sem1' ? '1st Sem' : '2nd Sem') + ' ' + TERM_LABELS[calcTerm] + ' Equation</span>' +
+            '<div class="eq-formula">' + eqFormulaHtml + '</div>' +
           '</div>' +
           '<div class="eq-right">' +
             '<div>' +
-              '<div class="eq-eyebrow">' + (calcSem === 'sem1' ? '1st Sem' : '2nd Sem') + ' GWA</div>' +
-              '<div class="eq-metric-val">' + fmt2(semGwaVal) + '</div>' +
+              '<div class="eq-eyebrow">Course Grade</div>' +
+              '<div class="eq-metric-val">' + fmt2(subRes.courseGrade) + '</div>' +
             '</div>' +
-            '<div style="border-left:1px solid rgba(255,255,255,0.15);padding-left:14px;">' +
-              '<div class="eq-eyebrow">Yearly GWA Impact</div>' +
-              '<div class="eq-metric-val">' + fmt2(gwa.yearlyGWA) + deltaHtml + '</div>' +
+            '<div style="width:1px;height:28px;background:rgba(255,255,255,0.15);"></div>' +
+            '<div>' +
+              '<div class="eq-eyebrow">Live Yearly GWA</div>' +
+              '<div class="eq-metric-val">' + fmt2(gwa.yearGwa) + deltaHtml + '</div>' +
             '</div>' +
           '</div>';
 
         // 4. Mini Semester Breakdown Table
-        const semTitle = calcSem === 'sem1' ? '1st Semester' : '2nd Semester';
-        document.getElementById('mini-table-title').textContent = sub.name + ' — ' + semTitle + ' Breakdown';
+        document.getElementById('mini-table-title').textContent =
+          sub.name.toUpperCase() + ' — ' + (calcSem === 'sem1' ? '1ST SEMESTER' : '2ND SEMESTER') + ' BREAKDOWN';
 
-        function miniCell(val, tKey) {
-          const activeCls = tKey === calcTerm ? ' active-term-cell' : '';
-          return '<td class="clickable-cell tabular ' + gradeCls(val) + activeCls + '" style="font-weight:800;text-align:center;" data-mini-term="' + tKey + '">' + fmt2(val) + '</td>';
+        function miniCell(val, tk) {
+          const cls = val === null ? 'text-muted' : (val >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+          const activeCls = tk === calcTerm ? ' active-term-cell' : '';
+          return '<td class="clickable-cell tabular ' + cls + activeCls + '" style="font-weight:800;text-align:center;" data-mini-term="' + tk + '">' + fmt2(val) + '</td>';
         }
+
+        const fCls = semRes.finalExam === null ? 'text-muted' : (semRes.finalExam >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+        const sCls = semRes.semGrade === null ? 'text-muted' : (semRes.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
 
         document.getElementById('mini-tbody').innerHTML =
           '<tr>' +
             miniCell(semRes.prelim, 'prelim') +
             miniCell(semRes.midterm, 'midterm') +
             miniCell(semRes.prefinal, 'prefinal') +
-            '<td class="tabular ' + gradeCls(semRes.finalExam) + '" style="font-weight:700;">' + fmt1(semRes.finalExam) + '</td>' +
-            '<td class="tabular ' + gradeCls(semRes.semGrade) + '" style="font-weight:800;background:#f8fafc;">' + fmt2(semRes.semGrade) + (semRes.semGrade !== null && semRes.inProgress ? '<span class="badge-prog">In Prog</span>' : '') + '</td>' +
+            '<td class="tabular ' + fCls + '" style="font-weight:700;">' + fmt1(semRes.finalExam) + '</td>' +
+            '<td class="tabular ' + sCls + '" style="font-weight:800;">' + fmt2(semRes.semGrade) + (semRes.inProgress && semRes.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '') + '</td>' +
           '</tr>';
       }
 
       // =========================================================================
-      // 8. TAB 3 RENDERER: WHAT-IF SIMULATOR
+      // 8. VIEW 3: WHAT-IF SIMULATOR
       // =========================================================================
-      function renderTargetSolver() {
-        const subId = document.getElementById('sim-subject').value || 'micro_para';
-        const sub = getSubject(subId);
+      function syncSimSemesterDropdown() {
+        const subId = document.getElementById('sim-subject').value;
+        const sub = getSubjectById(subId);
         const semSel = document.getElementById('sim-sem');
-
         semSel.options[0].disabled = sub.sem1Hrs === 0;
         semSel.options[1].disabled = sub.sem2Hrs === 0;
         if (semSel.value === 'sem1' && sub.sem1Hrs === 0) semSel.value = 'sem2';
         if (semSel.value === 'sem2' && sub.sem2Hrs === 0) semSel.value = 'sem1';
+      }
 
-        const semKey = semSel.value;
+      function renderTargetSolver() {
+        syncSimSemesterDropdown();
+        const sub = getSubjectById(document.getElementById('sim-subject').value);
+        const semKey = document.getElementById('sim-sem').value;
         const target = parseFloat(document.getElementById('sim-target').value) || 75;
         const solveFor = document.getElementById('sim-solve-for').value;
-        const sData = computeSemesterSummary(sub, semKey);
+        const semRes = computeSemester(sub, appData[sub.id][semKey]);
         const out = document.getElementById('sim-solver-output');
 
-        const existingTerms = [sData.prelim, sData.midterm, sData.prefinal].filter(function (v) { return v !== null; });
+        const enteredTerms = [semRes.prelim, semRes.midterm, semRes.prefinal].filter(function (v) { return v !== null; });
+        const missingCount = 3 - enteredTerms.length;
 
-        function rawNeeded(pct, total) {
-          return Math.max(0, Math.min(total, Math.ceil(((pct - 40) / 60) * total)));
+        function base40RawPct(transmutedGrade) {
+          return ((transmutedGrade - 40) / 60) * 100;
         }
 
         if (solveFor === 'final') {
-          if (!existingTerms.length) {
-            out.innerHTML = '<p style="font-size:12px;color:var(--text-muted);">Enter at least one term grade for <strong>' + sub.name + '</strong> in the Term Calculator first.</p>';
+          if (enteredTerms.length === 0) {
+            out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">Enter at least one term grade (Prelim, Midterm, or Pre-Final) for this semester to solve for the needed Final Comprehensive Exam score.</div>';
             return;
           }
-          const avgTerms = existingTerms.reduce(function (a, b) { return a + b; }, 0) / existingTerms.length;
-          const needed = round2((target - avgTerms * 0.80) / 0.20);
+          const termMean = enteredTerms.reduce(function (a, b) { return a + b; }, 0) / enteredTerms.length;
+          const neededFinal = round2((target - termMean * 0.80) / 0.20);
+          const rawPct = round1(base40RawPct(neededFinal));
 
-          let bodyHtml = '';
-          if (needed <= 40) {
-            bodyHtml = '<div class="solver-result-card" style="background:var(--emerald-soft);border-color:var(--emerald-border);color:var(--emerald);font-size:12px;font-weight:700;">Target already secured! Even a 0/100 (40.0% Base 40) on the Final Exam keeps you at or above ' + target.toFixed(1) + '%.</div>';
-          } else if (needed > 100) {
-            bodyHtml = '<div class="solver-result-card" style="background:var(--rose-soft);border-color:var(--rose-border);color:var(--rose);font-size:12px;font-weight:700;">Above 100% (needs ' + needed.toFixed(2) + '%). Try raising your remaining term grades or lowering the target.</div>';
+          let statusText = '';
+          let statusCls = '';
+          if (neededFinal <= 40) {
+            statusText = 'Target already secured even with a 0% raw score on the Final Exam.';
+            statusCls = 'text-pass';
+          } else if (neededFinal > 100) {
+            statusText = 'Target exceeds 100% on the Final Exam. Consider raising remaining term grades or adjusting the target.';
+            statusCls = 'text-fail';
           } else {
-            bodyHtml =
-              '<div class="solver-result-card">' +
-                '<div class="field-label">Needed Final Comprehensive Exam (20%)</div>' +
-                '<div style="font-size:24px;font-weight:800;color:var(--teal);margin:4px 0;">' + needed.toFixed(2) + '%</div>' +
-                '<div style="font-size:12px;color:#475569;">Base 40 Raw Equivalent: <strong>' + rawNeeded(needed, 100) + '/100</strong> or <strong>' + rawNeeded(needed, 50) + '/50</strong> items</div>' +
-              '</div>';
+            statusText = 'Equivalent to ' + rawPct.toFixed(1) + '% raw score (e.g., ' + Math.ceil(rawPct) + '/100 items) under Base 40.';
+            statusCls = 'text-pass';
           }
 
           out.innerHTML =
-            '<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;">' +
-              '<span>Current Term Avg (' + existingTerms.length + '/3 terms):</span>' +
-              '<strong>' + round2(avgTerms).toFixed(2) + '%</strong>' +
-            '</div>' + bodyHtml;
+            '<div style="font-size:12px;color:var(--text-muted);">Current Term Mean (' + enteredTerms.length + '/3 terms): <strong style="color:var(--text);">' + fmt2(termMean) + '</strong></div>' +
+            '<div class="solver-result-card">' +
+              '<div class="field-label">Needed Final Exam Grade (20%)</div>' +
+              '<div style="font-size:26px;font-weight:800;margin:4px 0;" class="' + (neededFinal > 100 ? 'text-fail' : 'text-pass') + '">' + neededFinal.toFixed(2) + '%</div>' +
+              '<div style="font-size:12px;font-weight:600;" class="' + statusCls + '">' + statusText + '</div>' +
+            '</div>';
         } else {
-          const rem = 3 - existingTerms.length;
-          if (rem === 0) {
-            out.innerHTML = '<p style="font-size:12px;color:#475569;">All 3 terms are already filled for <strong>' + sub.name + '</strong>. Switch "Solve For" to <strong>Needed Final Comprehensive Exam</strong>.</p>';
+          if (missingCount === 0) {
+            out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">All 3 terms (Prelim, Midterm, Pre-Final) already have grades. Switch "Solve For" to Final Comprehensive Exam.</div>';
             return;
           }
-          const finalAssumed = sData.finalExam !== null ? sData.finalExam : target;
-          const neededTermAvg = (target - finalAssumed * 0.20) / 0.80;
-          const sumExisting = existingTerms.reduce(function (a, b) { return a + b; }, 0);
-          const neededPerRem = round2((neededTermAvg * 3 - sumExisting) / rem);
+          const assumedFinal = semRes.finalExam !== null ? semRes.finalExam : target;
+          const neededTermMean = (target - assumedFinal * 0.20) / 0.80;
+          const currentSum = enteredTerms.reduce(function (a, b) { return a + b; }, 0);
+          const neededPerMissing = round2((neededTermMean * 3 - currentSum) / missingCount);
+          const rawPct = round1(base40RawPct(neededPerMissing));
 
-          let bodyHtml = '';
-          if (neededPerRem <= 40) {
-            bodyHtml = '<div class="solver-result-card" style="background:var(--emerald-soft);border-color:var(--emerald-border);color:var(--emerald);font-size:12px;font-weight:700;">Target easily achievable! You are already well ahead of ' + target.toFixed(1) + '%.</div>';
-          } else if (neededPerRem > 100) {
-            bodyHtml = '<div class="solver-result-card" style="background:var(--rose-soft);border-color:var(--rose-border);color:var(--rose);font-size:12px;font-weight:700;">Needs ' + neededPerRem.toFixed(2) + '% per remaining term (&gt;100%). Try adjusting your target grade.</div>';
-          } else {
-            bodyHtml =
-              '<div class="solver-result-card">' +
-                '<div class="field-label">Needed Avg on Remaining ' + rem + ' Term' + (rem > 1 ? 's' : '') + '</div>' +
-                '<div style="font-size:24px;font-weight:800;color:var(--indigo);margin:4px 0;">' + neededPerRem.toFixed(2) + '%</div>' +
-                '<div style="font-size:12px;color:#475569;">Base 40 Raw Equivalent: <strong>' + rawNeeded(neededPerRem, 100) + '/100</strong> or <strong>' + rawNeeded(neededPerRem, 50) + '/50</strong> (assuming Final Exam = ' + finalAssumed.toFixed(1) + '%)</div>' +
-              '</div>';
-          }
+          const note = semRes.finalExam !== null
+            ? 'Using your entered Final Exam (' + fmt1(semRes.finalExam) + ').'
+            : 'Assuming you also score ' + target.toFixed(1) + '% on the Final Exam.';
 
           out.innerHTML =
-            '<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;">' +
-              '<span>Completed Terms:</span>' +
-              '<strong>' + existingTerms.length + ' of 3</strong>' +
-            '</div>' + bodyHtml;
+            '<div style="font-size:12px;color:var(--text-muted);">' + note + ' Remaining terms: <strong style="color:var(--text);">' + missingCount + '</strong></div>' +
+            '<div class="solver-result-card">' +
+              '<div class="field-label">Needed Average on Remaining Term(s)</div>' +
+              '<div style="font-size:26px;font-weight:800;margin:4px 0;" class="' + (neededPerMissing > 100 ? 'text-fail' : 'text-pass') + '">' + neededPerMissing.toFixed(2) + '%</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">Base 40 raw equivalent: <strong>' + (neededPerMissing <= 40 ? '0.0%' : (neededPerMissing > 100 ? '> 100%' : rawPct.toFixed(1) + '%')) + '</strong></div>' +
+            '</div>';
         }
       }
 
-      function initSandboxValues() {
+      function initSandboxFromReal() {
+        const gwa = computeAllGWA();
         SUBJECTS.forEach(function (sub) {
-          const res = computeCourseSummary(sub);
-          sandboxValues[sub.id] = res.courseGrade !== null ? res.courseGrade : 75.0;
+          const real = gwa.results[sub.id].courseGrade;
+          sandboxGrades[sub.id] = real !== null ? real : 85.0;
         });
       }
 
-      function renderSandbox() {
+      function updateSandboxGwaDisplay() {
+        const realGwa = computeAllGWA().yearGwa;
+        let weighted = 0, totalHrs = 0;
+        SUBJECTS.forEach(function (sub) {
+          const val = parseFloat(sandboxGrades[sub.id]);
+          if (!isNaN(val)) {
+            weighted += val * sub.totalHrs;
+            totalHrs += sub.totalHrs;
+          }
+        });
+        const projGwa = totalHrs > 0 ? round2(weighted / totalHrs) : null;
+
+        document.getElementById('sandbox-proj-gwa').textContent = fmt2(projGwa);
+        document.getElementById('sandbox-real-gwa').textContent = fmt2(realGwa);
+
+        const deltaEl = document.getElementById('sandbox-delta');
+        if (projGwa !== null && realGwa !== null) {
+          const diff = round2(projGwa - realGwa);
+          if (Math.abs(diff) >= 0.01) {
+            deltaEl.className = 'badge ' + (diff > 0 ? 'badge-pass-dark' : 'badge-fail-dark');
+            deltaEl.textContent = (diff > 0 ? '+' : '') + diff.toFixed(2) + '% vs Real';
+          } else {
+            deltaEl.className = 'badge hidden';
+          }
+        } else {
+          deltaEl.className = 'badge hidden';
+        }
+      }
+
+      function renderSandboxList() {
+        const gwa = computeAllGWA();
         const list = document.getElementById('sandbox-list');
         list.innerHTML = SUBJECTS.map(function (sub) {
-          const val = sandboxValues[sub.id] !== undefined ? sandboxValues[sub.id] : 75.0;
+          const real = gwa.results[sub.id].courseGrade;
+          const val = sandboxGrades[sub.id] !== undefined ? sandboxGrades[sub.id] : (real !== null ? real : 85.0);
           return (
             '<div class="sandbox-row">' +
               '<div class="sandbox-sub">' +
-                '<div style="font-size:12px;font-weight:700;">' + sub.name + '</div>' +
-                '<div style="font-size:11px;color:var(--text-light);">' + sub.totalHrs + ' hrs (' + sub.weightPct + '%)</div>' +
+                '<div style="font-size:13px;font-weight:700;">' + sub.name + '</div>' +
+                '<div class="sub-meta">' + sub.totalHrs + 'h (' + sub.weightPct.toFixed(1) + '%) &bull; Real: ' + fmt2(real) + '</div>' +
               '</div>' +
-              '<input type="range" min="40" max="100" step="0.1" value="' + val + '" class="sandbox-slider" data-sb-id="' + sub.id + '" />' +
-              '<input type="number" min="40" max="100" step="0.1" value="' + val.toFixed(1) + '" class="sandbox-num tabular" data-sb-id="' + sub.id + '" />' +
+              '<input type="range" class="sandbox-slider" min="40" max="100" step="0.1" value="' + val + '" data-sb-range="' + sub.id + '" />' +
+              '<input type="number" class="sandbox-num tabular" min="40" max="100" step="0.1" value="' + Number(val).toFixed(1) + '" data-sb-num="' + sub.id + '" />' +
             '</div>'
           );
         }).join('');
-        updateSandboxSummary();
-      }
-
-      function updateSandboxSummary() {
-        let sum = 0, hrs = 0;
-        SUBJECTS.forEach(function (sub) {
-          const v = parseFloat(sandboxValues[sub.id]);
-          if (!isNaN(v)) {
-            sum += v * sub.totalHrs;
-            hrs += sub.totalHrs;
-          }
-        });
-        const proj = hrs > 0 ? round2(sum / hrs) : null;
-        const real = computeAllGWA().yearlyGWA;
-
-        document.getElementById('sandbox-proj-gwa').textContent = fmt2(proj);
-        document.getElementById('sandbox-real-gwa').textContent = real !== null ? real.toFixed(2) + '%' : 'No grades yet';
-
-        const deltaEl = document.getElementById('sandbox-delta');
-        if (proj !== null && real !== null) {
-          const diff = round2(proj - real);
-          deltaEl.classList.remove('hidden');
-          const sign = diff > 0 ? '+' : '';
-          deltaEl.textContent = sign + diff.toFixed(2) + '% vs Real';
-          deltaEl.className = 'badge ' + (diff >= 0 ? 'badge-pass-dark' : 'badge-fail-dark');
-        } else {
-          deltaEl.classList.add('hidden');
-        }
+        updateSandboxGwaDisplay();
       }
 
       // =========================================================================
-      // 9. SAMPLE DATA LOADER
-      // =========================================================================
-      function loadSampleData() {
-        const s = createEmptyState();
-
-        // Microbiology & Parasitology (Sem 1 & Sem 2)
-        s.micro_para.sem1.prelim = {
-          lecEvals: ['16/20', '16/20', '13/20', '20/20'],
-          lecExam: '77/100',
-          labEvals: ['11/15', '15/15', '7/15', '15/25', '15/15'],
-          sgd: '25/25',
-          labManual: '89',
-          writtenLab: '19/25',
-          movingLab: '27/30'
-        };
-        s.micro_para.sem1.finalExam = '82/100';
-        s.micro_para.sem2.prelim = {
-          lecEvals: ['17/20', '18/20', '88'],
-          lecExam: '80/100',
-          labEvals: ['13/15', '14/15'],
-          sgd: '92',
-          labManual: '90',
-          writtenLab: '20/25',
-          movingLab: '25/30'
-        };
-
-        // General Pathology
-        s.gen_path.sem1.prelim = {
-          lecEvals: ['38/50', '42/50', '86.5', '40/50'],
-          lecExam: '78/100',
-          labQuizzes: ['16/20', '18/20'],
-          cpc: '88',
-          labManual: '92',
-          pe: '36/50',
-          we: '41/50'
-        };
-        s.gen_path.sem1.midterm = {
-          lecEvals: ['41/50', '39/50', '44/50', '40/50'],
-          lecExam: '82/100',
-          labQuizzes: ['17/20', '16/20'],
-          cpc: '90',
-          labManual: '94',
-          pe: '40/50',
-          we: '42/50'
-        };
-        s.gen_path.sem1.finalExam = '80/100';
-
-        // Pharmacology
-        s.pharma.sem1.prelim = {
-          lecSplitMode: false,
-          lecEvals: ['35/50', '40/50'],
-          lecLongExams: [''],
-          lecExam: '76/100',
-          labSplitMode: false,
-          labEvals: ['18/20', '17/20'],
-          labLongExams: [''],
-          labExam: '85'
-        };
-
-        // ASM 2
-        s.asm2.sem1.prelim = {
-          lecSplitMode: false,
-          lecEvals: ['40/50', '42/50'],
-          lecLongExams: [''],
-          lecExam: '82/100',
-          labDemos: ['90', '92']
-        };
-
-        // Surgery 2 (1st Sem Only)
-        s.surg2.sem1.prelim = {
-          lecSplitMode: false,
-          lecEvals: ['36/50', '39/50'],
-          lecLongExams: [''],
-          lecExam: '75/100'
-        };
-
-        state = s;
-        saveState();
-        sessionBaselineGWA = computeAllGWA().yearlyGWA;
-        initSandboxValues();
-        renderAll();
-        showToast('Sample medical school grades loaded!');
-      }
-
-      // =========================================================================
-      // 10. VIEW SWITCHING & EVENT LISTENERS
+      // 9. NAVIGATION & SAMPLE DATA
       // =========================================================================
       function switchView(viewName) {
         activeView = viewName;
-        ['dashboard', 'calculator', 'simulator'].forEach(function (v) {
-          document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
+        document.querySelectorAll('.nav-tab').forEach(function (tab) {
+          tab.classList.toggle('active', tab.getAttribute('data-view') === viewName);
         });
-        document.querySelectorAll('.nav-tab').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-view') === viewName);
-        });
+        document.getElementById('view-dashboard').classList.toggle('hidden', viewName !== 'dashboard');
+        document.getElementById('view-calculator').classList.toggle('hidden', viewName !== 'calculator');
+        document.getElementById('view-simulator').classList.toggle('hidden', viewName !== 'simulator');
 
         if (viewName === 'dashboard') {
           renderDashboard();
         } else if (viewName === 'calculator') {
-          sessionBaselineGWA = computeAllGWA().yearlyGWA;
-          renderCalculatorForm();
+          baselineGwa = computeAllGWA().yearGwa;
+          renderCalculatorStructure();
         } else if (viewName === 'simulator') {
-          initSandboxValues();
+          if (Object.keys(sandboxGrades).length === 0) initSandboxFromReal();
           renderTargetSolver();
-          renderSandbox();
+          renderSandboxList();
         }
       }
 
-      function renderAll() {
-        renderDashboard();
-        if (activeView === 'calculator') renderCalculatorForm();
-        if (activeView === 'simulator') {
-          renderTargetSolver();
-          renderSandbox();
-        }
+      function loadSampleData() {
+        const sample = createEmptyData();
+
+        // General Pathology (Prelim 1st Sem)
+        sample.gen_path.sem1.prelim.lecEvals = ['17/20', '16/20', '18/20', '15/20'];
+        sample.gen_path.sem1.prelim.lecExam = '78/100';
+        sample.gen_path.sem1.prelim.labQuizzes = ['14/15', '12/15'];
+        sample.gen_path.sem1.prelim.cpc = '22/25';
+        sample.gen_path.sem1.prelim.labManual = '92';
+        sample.gen_path.sem1.prelim.pe = '24/30';
+        sample.gen_path.sem1.prelim.we = '21/25';
+
+        // Microbiology & Parasitology (Prelim 1st Sem)
+        sample.micro_para.sem1.prelim.lecEvals = ['16/20', '16/20', '13/20', '20/20'];
+        sample.micro_para.sem1.prelim.lecExam = '77/100';
+        sample.micro_para.sem1.prelim.labEvals = ['11/15', '15/15', '7/15', '15/25', '15/15'];
+        sample.micro_para.sem1.prelim.sgd = '25/25';
+        sample.micro_para.sem1.prelim.labManual = '89';
+        sample.micro_para.sem1.prelim.writtenLab = '19/25';
+        sample.micro_para.sem1.prelim.movingLab = '27/30';
+
+        // Pharmacology (Prelim 1st Sem)
+        sample.pharma.sem1.prelim.lecEvals = ['15/20', '18/20', '86.5'];
+        sample.pharma.sem1.prelim.lecExam = '74/100';
+        sample.pharma.sem1.prelim.labEvals = ['18/20', '90'];
+        sample.pharma.sem1.prelim.labExam = '40/50';
+
+        // ASM 2 (Prelim 1st Sem)
+        sample.asm2.sem1.prelim.lecEvals = ['19/20', '17/20'];
+        sample.asm2.sem1.prelim.lecExam = '82/100';
+        sample.asm2.sem1.prelim.retDemos = ['94', '91'];
+
+        // Clinical Pathology (Prelim 1st Sem)
+        sample.clin_path.sem1.prelim.lecEvals = ['16/20', '17/20'];
+        sample.clin_path.sem1.prelim.lecExam = '80/100';
+
+        // Neuroscience 2 (Prelim 1st Sem)
+        sample.neuro2.sem1.prelim.lecEvals = ['14/20', '15/20'];
+        sample.neuro2.sem1.prelim.lecExam = '72/100';
+
+        // Surgery 2 (1st Sem Only)
+        sample.surg2.sem1.prelim.lecEvals = ['18/20', '88'];
+        sample.surg2.sem1.prelim.lecExam = '81/100';
+
+        // Research 2 (1st Sem Only)
+        sample.res2.sem1.prelim.lecEvals = ['92', '95'];
+        sample.res2.sem1.prelim.lecExam = '90';
+
+        appData = sample;
+        saveData();
+        initSandboxFromReal();
+        baselineGwa = computeAllGWA().yearGwa;
+        if (activeView === 'dashboard') renderDashboard();
+        else if (activeView === 'calculator') renderCalculatorStructure();
+        else { renderTargetSolver(); renderSandboxList(); }
+        showToast('Sample medical school grades loaded!');
       }
 
-      // Populate Subject Selects
-      const subOptions = SUBJECTS.map(function (s) {
-        return '<option value="' + s.id + '">' + s.name + ' (' + s.weightPct + '%)</option>';
-      }).join('');
-      document.getElementById('calc-subject').innerHTML = subOptions;
-      document.getElementById('sim-subject').innerHTML = subOptions;
+      // =========================================================================
+      // 10. INITIALIZE DROPDOWNS & EVENT LISTENERS
+      // =========================================================================
+      function populateSubjectDropdowns() {
+        const optionsHtml = SUBJECTS.map(function (s) {
+          return '<option value="' + s.id + '">' + s.name + ' (' + s.weightPct.toFixed(1) + '%)</option>';
+        }).join('');
+        document.getElementById('calc-subject').innerHTML = optionsHtml;
+        document.getElementById('sim-subject').innerHTML = optionsHtml;
+      }
 
-      // Top Navigation Tabs
-      document.querySelectorAll('.nav-tab').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          switchView(btn.getAttribute('data-view'));
+      populateSubjectDropdowns();
+
+      // Header Tabs
+      document.querySelectorAll('.nav-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          switchView(tab.getAttribute('data-view'));
         });
       });
 
-      // Dashboard Filter Pills
+      // Utility Buttons
+      document.getElementById('btn-sample').addEventListener('click', loadSampleData);
+
+      document.getElementById('btn-export').addEventListener('click', function () {
+        try {
+          const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'medgwa-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported medgwa-backup.json');
+        } catch (err) {
+          showToast('Export failed');
+        }
+      });
+
+      document.getElementById('input-import').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            appData = sanitizeData(parsed);
+            saveData();
+            initSandboxFromReal();
+            baselineGwa = computeAllGWA().yearGwa;
+            if (activeView === 'dashboard') renderDashboard();
+            else if (activeView === 'calculator') renderCalculatorStructure();
+            else { renderTargetSolver(); renderSandboxList(); }
+            showToast('Grades imported successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        document.getElementById('reset-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-cancel-reset').addEventListener('click', function () {
+        document.getElementById('reset-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', function () {
+        appData = createEmptyData();
+        saveData();
+        initSandboxFromReal();
+        baselineGwa = null;
+        document.getElementById('reset-modal').classList.add('hidden');
+        if (activeView === 'dashboard') renderDashboard();
+        else if (activeView === 'calculator') renderCalculatorStructure();
+        else { renderTargetSolver(); renderSandboxList(); }
+        showToast('All saved grades cleared.');
+      });
+
+      // Dashboard Table Mode & Cell Jumps
       document.querySelectorAll('[data-table-mode]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           tableMode = btn.getAttribute('data-table-mode');
           document.querySelectorAll('[data-table-mode]').forEach(function (b) {
-            b.classList.toggle('active', b.getAttribute('data-table-mode') === tableMode);
+            b.classList.toggle('active', b === btn);
           });
           renderDashboard();
         });
       });
 
-      // Dashboard Click -> Jump to Term Calculator
       document.getElementById('master-tbody').addEventListener('click', function (e) {
         const cell = e.target.closest('[data-jump-sub]');
         if (!cell) return;
-        calcSubId = cell.getAttribute('data-jump-sub');
+        calcSubjectId = cell.getAttribute('data-jump-sub');
         calcSem = cell.getAttribute('data-jump-sem');
         calcTerm = cell.getAttribute('data-jump-term');
         switchView('calculator');
@@ -2577,109 +2613,116 @@
 
       // Calculator Selectors
       document.getElementById('calc-subject').addEventListener('change', function (e) {
-        calcSubId = e.target.value;
-        sessionBaselineGWA = computeAllGWA().yearlyGWA;
-        renderCalculatorForm();
+        calcSubjectId = e.target.value;
+        baselineGwa = computeAllGWA().yearGwa;
+        renderCalculatorStructure();
       });
 
       document.querySelectorAll('.calc-sem-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           if (btn.disabled) return;
           calcSem = btn.getAttribute('data-calc-sem');
-          sessionBaselineGWA = computeAllGWA().yearlyGWA;
-          renderCalculatorForm();
+          baselineGwa = computeAllGWA().yearGwa;
+          renderCalculatorStructure();
         });
       });
 
       document.querySelectorAll('.calc-term-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           calcTerm = btn.getAttribute('data-calc-term');
-          sessionBaselineGWA = computeAllGWA().yearlyGWA;
-          renderCalculatorForm();
+          baselineGwa = computeAllGWA().yearGwa;
+          renderCalculatorStructure();
         });
       });
 
-      // Calculator Mini Table Click -> Switch Term
-      document.getElementById('mini-tbody').addEventListener('click', function (e) {
-        const cell = e.target.closest('[data-mini-term]');
-        if (!cell) return;
-        calcTerm = cell.getAttribute('data-mini-term');
-        sessionBaselineGWA = computeAllGWA().yearlyGWA;
-        renderCalculatorForm();
-      });
-
-      // Calculator Inputs (In-Place Update without losing focus)
+      // Calculator Inputs (Delegated, In-Place Updates!)
       const calcGrid = document.getElementById('calc-inputs-grid');
 
       calcGrid.addEventListener('input', function (e) {
-        const input = e.target;
-        if (!input.classList.contains('smart-input')) return;
-        const termData = state[calcSubId][calcSem][calcTerm];
+        const target = e.target;
+        if (!target.classList.contains('score-input')) return;
+        const termData = appData[calcSubjectId][calcSem][calcTerm];
 
-        const arrKey = input.getAttribute('data-arr');
-        const fieldKey = input.getAttribute('data-field');
-        if (arrKey) {
-          const idx = parseInt(input.getAttribute('data-idx'), 10);
-          termData[arrKey][idx] = input.value;
-        } else if (fieldKey) {
-          termData[fieldKey] = input.value;
+        if (target.hasAttribute('data-arr')) {
+          const arrKey = target.getAttribute('data-arr');
+          const idx = parseInt(target.getAttribute('data-idx'), 10);
+          if (Array.isArray(termData[arrKey])) {
+            termData[arrKey][idx] = target.value;
+          }
+        } else if (target.hasAttribute('data-field')) {
+          const fieldKey = target.getAttribute('data-field');
+          termData[fieldKey] = target.value;
         }
 
-        const badgeSlot = input.parentElement.querySelector('.score-badge-slot');
-        if (badgeSlot) badgeSlot.innerHTML = formatSmartBadge(parseSmartScore(input.value));
+        const badgeSlot = target.nextElementSibling;
+        if (badgeSlot && badgeSlot.classList.contains('score-badge-slot')) {
+          badgeSlot.innerHTML = renderScoreBadge(target.value);
+        }
 
-        saveState();
-        updateCalculatorInPlace();
-        renderDashboard();
-      });
-
-      calcGrid.addEventListener('change', function (e) {
-        const toggleKey = e.target.getAttribute('data-toggle');
-        if (!toggleKey) return;
-        state[calcSubId][calcSem][calcTerm][toggleKey] = e.target.checked;
-        saveState();
-        renderCalculatorForm();
-        renderDashboard();
+        saveData();
+        updateCalculatorLiveMetrics();
       });
 
       calcGrid.addEventListener('click', function (e) {
         const addBtn = e.target.closest('.add-row-btn');
         if (addBtn) {
           const arrKey = addBtn.getAttribute('data-add-arr');
-          state[calcSubId][calcSem][calcTerm][arrKey].push('');
-          saveState();
-          renderCalculatorForm();
+          const termData = appData[calcSubjectId][calcSem][calcTerm];
+          if (Array.isArray(termData[arrKey])) {
+            termData[arrKey].push('');
+            saveData();
+            renderCalculatorStructure();
+          }
           return;
         }
+
         const remBtn = e.target.closest('.btn-remove');
         if (remBtn) {
           const arrKey = remBtn.getAttribute('data-arr');
           const idx = parseInt(remBtn.getAttribute('data-idx'), 10);
-          const arr = state[calcSubId][calcSem][calcTerm][arrKey];
-          if (arr && arr.length > 1) {
-            arr.splice(idx, 1);
-            saveState();
-            renderCalculatorForm();
-            renderDashboard();
+          const termData = appData[calcSubjectId][calcSem][calcTerm];
+          if (Array.isArray(termData[arrKey]) && termData[arrKey].length > 1) {
+            termData[arrKey].splice(idx, 1);
+            saveData();
+            renderCalculatorStructure();
           }
         }
       });
 
-      // Final Comprehensive Exam Input
-      document.getElementById('calc-final-exam').addEventListener('input', function (e) {
-        state[calcSubId][calcSem].finalExam = e.target.value;
-        document.getElementById('calc-final-badge').innerHTML = formatSmartBadge(parseSmartScore(e.target.value));
-        saveState();
-        updateCalculatorInPlace();
-        renderDashboard();
+      calcGrid.addEventListener('change', function (e) {
+        const termData = appData[calcSubjectId][calcSem][calcTerm];
+        if (e.target.id === 'toggle-lec-split') {
+          termData.lecSplit = e.target.checked;
+          saveData();
+          renderCalculatorStructure();
+        } else if (e.target.id === 'toggle-lab-split') {
+          termData.labSplit = e.target.checked;
+          saveData();
+          renderCalculatorStructure();
+        }
       });
 
-      // Simulator Events
-      ['sim-subject', 'sim-sem', 'sim-target', 'sim-solve-for'].forEach(function (id) {
-        const el = document.getElementById(id);
-        el.addEventListener('input', renderTargetSolver);
-        el.addEventListener('change', renderTargetSolver);
+      document.getElementById('calc-final-exam').addEventListener('input', function (e) {
+        const semData = appData[calcSubjectId][calcSem];
+        semData.finalExam = e.target.value;
+        document.getElementById('calc-final-badge').innerHTML = renderScoreBadge(e.target.value);
+        saveData();
+        updateCalculatorLiveMetrics();
       });
+
+      document.getElementById('mini-tbody').addEventListener('click', function (e) {
+        const cell = e.target.closest('[data-mini-term]');
+        if (!cell) return;
+        calcTerm = cell.getAttribute('data-mini-term');
+        baselineGwa = computeAllGWA().yearGwa;
+        renderCalculatorStructure();
+      });
+
+      // Simulator Listeners
+      document.getElementById('sim-subject').addEventListener('change', renderTargetSolver);
+      document.getElementById('sim-sem').addEventListener('change', renderTargetSolver);
+      document.getElementById('sim-target').addEventListener('input', renderTargetSolver);
+      document.getElementById('sim-solve-for').addEventListener('change', renderTargetSolver);
 
       document.querySelectorAll('.sim-preset').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -2688,85 +2731,34 @@
         });
       });
 
-      document.getElementById('sandbox-list').addEventListener('input', function (e) {
-        const id = e.target.getAttribute('data-sb-id');
-        if (!id) return;
-        let val = parseFloat(e.target.value);
-        if (isNaN(val)) return;
-        val = Math.max(40, Math.min(100, val));
-        sandboxValues[id] = val;
-
-        const row = e.target.parentElement;
-        if (e.target.classList.contains('sandbox-slider')) {
-          row.querySelector('.sandbox-num').value = val.toFixed(1);
-        } else {
-          row.querySelector('.sandbox-slider').value = val;
-        }
-        updateSandboxSummary();
-      });
-
       document.getElementById('btn-reset-sandbox').addEventListener('click', function () {
-        initSandboxValues();
-        renderSandbox();
+        initSandboxFromReal();
+        renderSandboxList();
         showToast('Sandbox reset to your real grades.');
       });
 
-      // Utility Buttons
-      document.getElementById('btn-sample').addEventListener('click', loadSampleData);
-
-      document.getElementById('btn-export').addEventListener('click', function () {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'medgwa-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Backup exported as JSON.');
-      });
-
-      document.getElementById('input-import').addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            state = sanitizeState(JSON.parse(ev.target.result));
-            saveState();
-            sessionBaselineGWA = computeAllGWA().yearlyGWA;
-            initSandboxValues();
-            renderAll();
-            showToast('Grades imported successfully!');
-          } catch (err) {
-            showToast('Invalid JSON backup file.');
-          }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      });
-
-      const resetModal = document.getElementById('reset-modal');
-      document.getElementById('btn-reset').addEventListener('click', function () {
-        resetModal.classList.remove('hidden');
-      });
-      document.getElementById('btn-cancel-reset').addEventListener('click', function () {
-        resetModal.classList.add('hidden');
-      });
-      document.getElementById('btn-confirm-reset').addEventListener('click', function () {
-        state = createEmptyState();
-        saveState();
-        sessionBaselineGWA = null;
-        initSandboxValues();
-        renderAll();
-        resetModal.classList.add('hidden');
-        showToast('All saved grades have been reset.');
+      document.getElementById('sandbox-list').addEventListener('input', function (e) {
+        const t = e.target;
+        if (t.hasAttribute('data-sb-range')) {
+          const id = t.getAttribute('data-sb-range');
+          const val = parseFloat(t.value);
+          sandboxGrades[id] = val;
+          const numInput = document.querySelector('[data-sb-num="' + id + '"]');
+          if (numInput) numInput.value = val.toFixed(1);
+          updateSandboxGwaDisplay();
+        } else if (t.hasAttribute('data-sb-num')) {
+          const id = t.getAttribute('data-sb-num');
+          let val = parseFloat(t.value);
+          if (isNaN(val)) return;
+          val = Math.max(40, Math.min(100, val));
+          sandboxGrades[id] = val;
+          const rangeInput = document.querySelector('[data-sb-range="' + id + '"]');
+          if (rangeInput) rangeInput.value = val;
+          updateSandboxGwaDisplay();
+        }
       });
 
       // Initial Render
-      sessionBaselineGWA = computeAllGWA().yearlyGWA;
-      initSandboxValues();
       renderDashboard();
     });
   </script>
