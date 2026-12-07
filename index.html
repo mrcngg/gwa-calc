@@ -340,6 +340,35 @@
       letter-spacing: -0.02em;
     }
 
+    /* Accuracy Callout Banner */
+    .accuracy-callout {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .accuracy-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
     /* Badges */
     .badge {
       display: inline-flex;
@@ -946,20 +975,31 @@
       z-index: 70;
     }
 
+    /* Footer */
     footer {
       border-top: 1px solid var(--border);
       background: var(--surface);
-      padding: 14px 0;
+      padding: 16px 0;
       font-size: 12px;
       color: var(--text-muted);
     }
 
-    .footer-inner {
+    .footer-disclaimer {
+      line-height: 1.55;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .footer-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11.5px;
+      color: var(--text-light);
     }
 
     .active-term-cell {
@@ -978,7 +1018,7 @@
           <div class="brand-icon">+</div>
           <div>
             <h1>MedGWA</h1>
-            <p>Base 40 &bull; 75% Passing &bull; 1,242 Curriculum Hours</p>
+            <p>Medical School GWA &amp; Grade Calculator (Base 40 &bull; 75% Passing)</p>
           </div>
         </div>
         <div class="utility-bar">
@@ -993,7 +1033,7 @@
       <div class="nav-wrap">
         <nav class="nav-tabs" role="tablist">
           <button type="button" class="nav-tab active" data-view="dashboard">GWA &amp; Master Table</button>
-          <button type="button" class="nav-tab" data-view="calculator">Term Grade Calculator</button>
+          <button type="button" class="nav-tab" data-view="calculator">Term Calculator</button>
           <button type="button" class="nav-tab" data-view="simulator">What-If Simulator</button>
         </nav>
       </div>
@@ -1047,8 +1087,16 @@
             </div>
             <div class="kpi-val-row">
               <span id="kpi-passing-count" class="kpi-val tabular">0 / 0</span>
-              <span class="kpi-sub">graded</span>
+              <span class="kpi-sub">Passing</span>
             </div>
+          </div>
+        </div>
+
+        <!-- Compact Dashboard Callout: Note on Accuracy -->
+        <div class="accuracy-callout" role="note">
+          <div class="accuracy-icon">i</div>
+          <div>
+            <strong>Note on Accuracy:</strong> Treat these figures as close estimates rather than exact official grades. Small discrepancies can happen depending on how each department rounds intermediate scores, applies exam curves, or bonus points.
           </div>
         </div>
 
@@ -1056,7 +1104,7 @@
           <div class="table-header-bar">
             <div>
               <h2>Master Grade Table</h2>
-              <p id="master-subtitle">Click any subject row or term cell to jump directly into its Term Grade Calculator breakdown.</p>
+              <p id="master-subtitle">Click any subject row or term cell to jump directly into its Term Calculator breakdown.</p>
             </div>
             <div class="pill-group">
               <button type="button" class="pill-btn active" data-table-mode="sem1">1st Semester</button>
@@ -1073,7 +1121,7 @@
                 <span class="switch-slider"></span>
               </span>
               <div>
-                <div style="font-size:13px;font-weight:700;color:#0f172a;">Quick Entry Mode (Term / Sem Grades Only)</div>
+                <div style="font-size:13px;font-weight:700;color:#0f172a;">Quick Entry (Term / Sem Grades Only)</div>
                 <div style="font-size:11.5px;color:#134e4a;">Only know your term or semestral grades? Toggle this on to type them directly without deleting detailed quiz scores.</div>
               </div>
             </label>
@@ -1089,7 +1137,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: TERM GRADE CALCULATOR ==================== -->
+      <!-- ==================== TAB 2: TERM CALCULATOR ==================== -->
       <section id="view-calculator" class="section-stack hidden">
         <!-- Collapsible How to Enter Scores -->
         <div id="score-guide-banner" class="info-banner">
@@ -1270,9 +1318,9 @@
             <div class="control-field">
               <label for="sim-solve-for" class="field-label">Solve For</label>
               <select id="sim-solve-for">
-                <option value="final">Required Final Exam for Semester Grade</option>
-                <option value="prefinal">Required Pre-Final for Semester Grade</option>
-                <option value="sem2">Required 2nd Semester for Yearly Course Grade</option>
+                <option value="final">Required Final Exam (20%)</option>
+                <option value="prefinal">Required Pre-Final Term Grade</option>
+                <option value="sem2">Required 2nd Semester Grade</option>
               </select>
             </div>
 
@@ -1288,19 +1336,19 @@
                   Adjust projected Course Grades to test how they affect your Overall Yearly GWA.
                 </p>
               </div>
-              <button id="btn-reset-sandbox" type="button" class="btn btn-slate">Reset Sandbox to Real Grades</button>
+              <button id="btn-reset-sandbox" type="button" class="btn btn-slate">Reset to Current Grades</button>
             </div>
 
             <div class="kpi-card primary" style="flex-direction:row;align-items:center;flex-wrap:wrap;">
               <div>
-                <div class="kpi-label">Simulated Yearly GWA</div>
+                <div class="kpi-label">Projected Yearly GWA</div>
                 <div class="kpi-val-row" style="margin-top:4px;">
                   <span id="sandbox-proj-gwa" class="kpi-val tabular">--</span>
                   <span id="sandbox-delta" class="badge hidden"></span>
                 </div>
               </div>
               <div style="text-align:right;">
-                <div class="kpi-sub">Real Yearly GWA</div>
+                <div class="kpi-sub">Current Real GWA</div>
                 <div id="sandbox-real-gwa" style="font-size:16px;font-weight:700;margin-top:2px;" class="tabular">--</div>
               </div>
             </div>
@@ -1313,11 +1361,16 @@
     </div>
   </main>
 
-  <!-- FOOTER -->
+  <!-- SUBTLE APP FOOTER (VISIBLE AT BOTTOM OF EVERY PAGE) -->
   <footer>
-    <div class="container footer-inner">
-      <span>Saved automatically in your browser via <strong>localStorage</strong>. Works 100% offline.</span>
-      <span>MedGWA &bull; Base 40 Transmutation &bull; 1,242 Curriculum Hours</span>
+    <div class="container">
+      <p class="footer-disclaimer">
+        <strong>Disclaimer:</strong> Calculations shown here are unofficial estimates based on standard Base 40 transmutation and handbook weights. Actual encoded grades may vary slightly due to departmental rounding differences, exam curving/MPL adjustments, or bonus points. Always verify against the official department records.
+      </p>
+      <div class="footer-meta">
+        <span>Saved automatically in your browser via <strong>localStorage</strong>. Works 100% offline.</span>
+        <span>MedGWA &bull; Base 40 Transmutation &bull; 1,242 Curriculum Hours</span>
+      </div>
     </div>
   </footer>
 
@@ -1407,7 +1460,7 @@
           formulaText: '60% Lec / 40% Lab • Lab: 35% (Lab Evals + SGD + Manual)/3 & 65% (Written + Moving)/2 • Course: 60% 1st Sem + 40% 2nd Sem'
         },
         {
-          id: 'res2', name: 'Research 2', type: 'lec_only',
+          id: 'research2', name: 'Research 2', type: 'lec_only',
           sem1Hrs: 36, sem2Hrs: 0, totalHrs: 36, weightPct: 2.9,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '36 Lec', sem2Split: '-',
@@ -1598,7 +1651,6 @@
         } else if (type === 'standard_lab') {
           clean.labSplit = Boolean(raw.labSplit);
           if (Array.isArray(raw.labEvals) && raw.labEvals.length > 0) clean.labEvals = raw.labEvals.map(String);
-          // Migrate old ASM2 retDemos into labEvals if present
           else if (Array.isArray(raw.retDemos) && raw.retDemos.length > 0) clean.labEvals = raw.retDemos.map(String);
           if (Array.isArray(raw.labQuizzes) && raw.labQuizzes.length > 0) clean.labQuizzes = raw.labQuizzes.map(String);
           if (Array.isArray(raw.labLongExams) && raw.labLongExams.length > 0) clean.labLongExams = raw.labLongExams.map(String);
@@ -1611,7 +1663,8 @@
         const clean = createEmptyData();
         if (!raw || typeof raw !== 'object') return clean;
         SUBJECTS.forEach(function (sub) {
-          const rawSub = raw[sub.id];
+          // Support legacy "res2" key migration to "research2"
+          const rawSub = raw[sub.id] || (sub.id === 'research2' ? raw.res2 : null);
           if (!rawSub || typeof rawSub !== 'object') return;
           ['sem1', 'sem2'].forEach(function (semKey) {
             if (!clean[sub.id][semKey]) return;
@@ -2023,7 +2076,6 @@
         document.getElementById('kpi-passing-count').textContent = gwa.passingCount + ' / ' + gwa.gradedCount;
       }
 
-      // Updates calculated cells in-place while typing in Quick Entry Mode
       function updateMasterQuickRowInPlace(subId) {
         const gwa = computeAllGWA();
         updateDashboardKpisOnly(gwa);
@@ -2064,7 +2116,7 @@
         document.getElementById('quick-entry-hint').classList.toggle('hidden', !quickEntryMode);
         document.getElementById('master-subtitle').textContent = quickEntryMode
           ? 'Type your known Term, Final Exam, or Semester grades directly below. Clear any box to revert to calculated.'
-          : 'Click any subject row or term cell to jump directly into its Term Grade Calculator breakdown.';
+          : 'Click any subject row or term cell to jump directly into its Term Calculator breakdown.';
 
         const thead = document.getElementById('master-thead');
         const tbody = document.getElementById('master-tbody');
@@ -2134,7 +2186,7 @@
             const semCls = semR.semGrade === null ? 'text-muted' : (semR.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
             const semBadge = semR.isDirectUsed
               ? '<span class="badge badge-direct-mini">Direct</span>'
-              : (semR.inProgress && semR.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '');
+              : (semR.inProgress && semR.semGrade !== null ? '<span class="badge badge-prog">(In Prog)</span>' : '');
 
             return '<tr>' +
               '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (available ? tableMode : (isS1 ? 'sem2' : 'sem1')) + '" data-jump-term="prelim">' +
@@ -2210,7 +2262,7 @@
       }
 
       // =========================================================================
-      // 7. VIEW 2: TERM GRADE CALCULATOR
+      // 7. VIEW 2: TERM CALCULATOR
       // =========================================================================
       function renderScoreRow(label, value, dataAttrs, removable) {
         return (
@@ -2371,7 +2423,7 @@
                     '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
                   '</div>' +
                   '<div class="sub-block">' +
-                    '<span class="sub-block-title">Lab Term Exams (65% &mdash; Practical &amp; Written)</span>' +
+                    '<span class="sub-block-title">Lab Term Exams (65% &mdash; Average of Practical &amp; Written)</span>' +
                     renderScoreRow('Practical Exam', termData.pe, 'data-field="pe"', false) +
                     renderScoreRow('Written Exam', termData.we, 'data-field="we"', false) +
                     '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
@@ -2660,7 +2712,7 @@
         const sCls = semRes.semGrade === null ? 'text-muted' : (semRes.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
         const sBadge = semRes.isDirectUsed
           ? '<span class="badge badge-direct-mini">Direct</span>'
-          : (semRes.inProgress && semRes.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '');
+          : (semRes.inProgress && semRes.semGrade !== null ? '<span class="badge badge-prog">(In Prog)</span>' : '');
 
         document.getElementById('mini-tbody').innerHTML =
           '<tr>' +
@@ -2767,7 +2819,6 @@
               renderRawEquivHtml(needed) +
             '</div>';
         } else {
-          // Required 2nd Semester for Yearly Course Grade
           if (subRes.sem1.semGrade === null) {
             out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">Enter your 1st Semester grades for ' + sub.name + ' first to solve for the required 2nd Semester grade.</div>';
             return;
@@ -2920,8 +2971,8 @@
         sample.surg2.sem1.prelim.lecExam = '81/100';
 
         // Research 2 (1st Sem Only)
-        sample.res2.sem1.prelim.lecEvals = ['92', '95'];
-        sample.res2.sem1.prelim.lecExam = '90';
+        sample.research2.sem1.prelim.lecEvals = ['92', '95'];
+        sample.research2.sem1.prelim.lecExam = '90';
 
         appData = sample;
         saveData();
@@ -3227,7 +3278,7 @@
       document.getElementById('btn-reset-sandbox').addEventListener('click', function () {
         initSandboxFromReal();
         renderSandboxList();
-        showToast('Sandbox reset to your real grades.');
+        showToast('Sandbox reset to your current grades.');
       });
 
       document.getElementById('sandbox-list').addEventListener('input', function (e) {
