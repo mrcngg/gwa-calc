@@ -15,17 +15,18 @@
       --text-muted: #64748b;
       --text-light: #94a3b8;
       --teal: #0f766e;
+      --teal-mid: #0d9488;
       --teal-soft: #f0fdfa;
       --teal-border: #99f6e4;
-      --emerald: #047857;
+      --emerald: #059669;
       --emerald-soft: #ecfdf5;
       --emerald-border: #a7f3d0;
-      --indigo: #4338ca;
+      --indigo: #4f46e5;
       --indigo-soft: #eef2ff;
       --indigo-border: #c7d2fe;
-      --rose: #be123c;
-      --rose-soft: #fff1f2;
-      --rose-border: #fecdd3;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
       --amber: #b45309;
       --amber-soft: #fffbeb;
       --amber-border: #fde68a;
@@ -64,7 +65,7 @@
 
     .container {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 0 16px;
     }
@@ -142,13 +143,86 @@
     .btn-slate:hover { background: #e2e8f0; }
 
     .btn-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
-    .btn-rose:hover { background: #ffe4e6; }
+    .btn-rose:hover { background: #fee2e2; }
 
     .btn-teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
     .btn-teal:hover { background: #ccfbf1; }
 
-    .btn-danger-solid { background: #e11d48; color: #fff; }
-    .btn-danger-solid:hover { background: #be123c; }
+    .btn-danger-solid { background: #dc2626; color: #fff; }
+    .btn-danger-solid:hover { background: #b91c1c; }
+
+    /* CSS Pill Toggle Switch */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--teal-mid);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(18px);
+    }
+
+    .switch input:focus-visible + .switch-slider {
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+    }
+
+    .switch-sm {
+      width: 36px;
+      height: 20px;
+    }
+
+    .switch-sm .switch-slider::before {
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      top: 3px;
+    }
+
+    .switch-sm input:checked + .switch-slider::before {
+      transform: translateX(16px);
+    }
 
     /* Tabs */
     .nav-wrap { padding-bottom: 10px; }
@@ -284,9 +358,10 @@
     .badge-fail-dark { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(253, 164, 175, 0.35); }
     .badge-base40 { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); font-size: 11px; padding: 3px 8px; }
     .badge-direct { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); font-size: 11px; padding: 3px 8px; }
+    .badge-direct-mini { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); font-size: 9px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; }
     .badge-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); font-size: 11px; padding: 3px 8px; }
     .badge-err { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); font-size: 11px; padding: 3px 8px; }
-    .badge-prog { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); font-size: 10px; padding: 1px 6px; margin-left: 4px; }
+    .badge-prog { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); font-size: 9.5px; padding: 1px 5px; margin-left: 4px; }
 
     .text-pass { color: var(--emerald); }
     .text-fail { color: var(--rose); }
@@ -305,6 +380,17 @@
 
     .table-header-bar h2 { font-size: 16px; font-weight: 700; }
     .table-header-bar p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .quick-entry-bar {
+      background: var(--teal-soft);
+      border-bottom: 1px solid var(--teal-border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
     .pill-group {
       display: inline-flex;
@@ -336,14 +422,14 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 720px;
+      min-width: 760px;
       font-size: 13px;
     }
 
     th {
       background: #f8fafc;
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 10px 12px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
@@ -355,7 +441,7 @@
     th:first-child { text-align: left; }
 
     td {
-      padding: 12px 14px;
+      padding: 11px 12px;
       border-bottom: 1px solid #f1f5f9;
       text-align: center;
     }
@@ -369,6 +455,31 @@
     .sub-name { font-weight: 700; color: var(--text); }
     .sub-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
 
+    .quick-input {
+      width: 82px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .quick-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .quick-input.is-direct {
+      border-color: var(--indigo-border);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
     /* Info Banner */
     .info-banner {
       background: var(--teal-soft);
@@ -377,9 +488,16 @@
       padding: 12px 16px;
       display: flex;
       align-items: flex-start;
+      justify-content: space-between;
       gap: 12px;
       font-size: 12px;
       color: #134e4a;
+    }
+
+    .info-banner-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
     }
 
     .info-icon {
@@ -393,7 +511,7 @@
       justify-content: center;
       font-weight: 800;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .info-banner code {
@@ -445,6 +563,18 @@
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
 
+    .direct-mode-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
     .formula-pill {
       display: inline-flex;
       align-items: center;
@@ -490,26 +620,13 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding-bottom: 12px;
       border-bottom: 1px solid #f1f5f9;
     }
 
     .comp-header h3 { font-size: 15px; font-weight: 700; }
     .comp-header p { font-size: 11px; color: var(--text-muted); }
-
-    .split-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #475569;
-      background: var(--surface-soft);
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
 
     .sub-block {
       display: flex;
@@ -545,7 +662,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      width: 102px;
+      width: 106px;
       flex-shrink: 0;
     }
 
@@ -709,9 +826,15 @@
     .delta-up { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
     .delta-down { background: rgba(244, 63, 94, 0.25); color: #fda4af; }
 
-    /* Final Exam Card */
+    /* Final Exam / Direct Sem Card */
     .final-exam-card {
       padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .final-exam-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -746,6 +869,24 @@
       border-radius: 12px;
       padding: 14px;
     }
+
+    .raw-equiv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .raw-equiv-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .raw-equiv-chip .chip-top { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+    .raw-equiv-chip .chip-val { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 2px; }
 
     .sandbox-row {
       display: flex;
@@ -837,7 +978,7 @@
           <div class="brand-icon">+</div>
           <div>
             <h1>MedGWA</h1>
-            <p>Medical School GWA &amp; Term Grade Calculator (Base 40 &bull; 75% Passing)</p>
+            <p>Base 40 &bull; 75% Passing &bull; 1,242 Curriculum Hours</p>
           </div>
         </div>
         <div class="utility-bar">
@@ -852,7 +993,7 @@
       <div class="nav-wrap">
         <nav class="nav-tabs" role="tablist">
           <button type="button" class="nav-tab active" data-view="dashboard">GWA &amp; Master Table</button>
-          <button type="button" class="nav-tab" data-view="calculator">Term Calculator</button>
+          <button type="button" class="nav-tab" data-view="calculator">Term Grade Calculator</button>
           <button type="button" class="nav-tab" data-view="simulator">What-If Simulator</button>
         </nav>
       </div>
@@ -915,14 +1056,30 @@
           <div class="table-header-bar">
             <div>
               <h2>Master Grade Table</h2>
-              <p>Click any subject row or term cell to jump directly into its Term Calculator breakdown.</p>
+              <p id="master-subtitle">Click any subject row or term cell to jump directly into its Term Grade Calculator breakdown.</p>
             </div>
             <div class="pill-group">
-              <button type="button" class="pill-btn active" data-table-mode="sem1">1st Semester Terms</button>
-              <button type="button" class="pill-btn" data-table-mode="sem2">2nd Semester Terms</button>
+              <button type="button" class="pill-btn active" data-table-mode="sem1">1st Semester</button>
+              <button type="button" class="pill-btn" data-table-mode="sem2">2nd Semester</button>
               <button type="button" class="pill-btn" data-table-mode="year">Full Year Summary</button>
             </div>
           </div>
+
+          <!-- Quick Entry Toggle Bar -->
+          <div class="quick-entry-bar">
+            <label class="switch-label">
+              <span class="switch">
+                <input type="checkbox" id="toggle-quick-entry" />
+                <span class="switch-slider"></span>
+              </span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#0f172a;">Quick Entry Mode (Term / Sem Grades Only)</div>
+                <div style="font-size:11.5px;color:#134e4a;">Only know your term or semestral grades? Toggle this on to type them directly without deleting detailed quiz scores.</div>
+              </div>
+            </label>
+            <span id="quick-entry-hint" class="badge badge-base40 hidden">Quick Entry Active &bull; Clear a box to revert to calculated</span>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead id="master-thead"></thead>
@@ -932,17 +1089,20 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: TERM CALCULATOR ==================== -->
+      <!-- ==================== TAB 2: TERM GRADE CALCULATOR ==================== -->
       <section id="view-calculator" class="section-stack hidden">
-        <!-- How to Enter Scores -->
-        <div class="info-banner">
-          <div class="info-icon">i</div>
-          <div>
-            <strong>How to Enter Scores:</strong>
-            Type a raw fraction like <code>16/20</code> or <code>38/50</code> for automatic <strong>Base 40 transmutation</strong>
-            <code>(raw/total) &times; 60 + 40</code>, or type a plain number like <code>85.6</code> or <code>85.6%</code> for a <strong>Direct %</strong>.
-            Evals &amp; exams round to <strong>1 decimal place</strong>; Term, Semester, Course &amp; GWA grades round to <strong>2 decimal places</strong>.
+        <!-- Collapsible How to Enter Scores -->
+        <div id="score-guide-banner" class="info-banner">
+          <div class="info-banner-main">
+            <div class="info-icon">i</div>
+            <div>
+              <strong>How to Enter Scores:</strong>
+              Type a raw fraction like <code>16/20</code> or <code>38/50</code> for automatic <strong>Base 40 transmutation</strong>
+              <code>(raw/total) &times; 60 + 40</code>, or type a plain number like <code>85.6</code> or <code>85.6%</code> for a <strong>Direct %</strong>.
+              Evals &amp; exams round to <strong>1 decimal place</strong>; Term, Semester, Course &amp; GWA grades round to <strong>2 decimal places</strong>.
+            </div>
           </div>
+          <button id="btn-dismiss-guide" type="button" class="btn-remove" title="Hide guide" style="color:#0f766e;">&times;</button>
         </div>
 
         <!-- Subject / Semester / Term Selectors -->
@@ -968,29 +1128,79 @@
           </div>
         </div>
 
-        <!-- Formula Pill -->
-        <div id="calc-formula-wrap"></div>
+        <!-- Direct Term Grade Toggle Strip -->
+        <div class="direct-mode-strip">
+          <label class="switch-label">
+            <span class="switch">
+              <input type="checkbox" id="toggle-direct-term" />
+              <span class="switch-slider"></span>
+            </span>
+            <div>
+              <div style="font-size:13px;font-weight:700;">Enter Term Grade Directly</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">Only know your final term grade? Toggle this on without losing your detailed quiz inputs.</div>
+            </div>
+          </label>
+          <div id="calc-formula-wrap"></div>
+        </div>
 
-        <!-- Dynamic Lecture & Laboratory Component Cards -->
+        <!-- Direct Term Grade Entry Card (shown when toggle-direct-term is ON) -->
+        <div id="direct-term-card" class="card card-pad hidden">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <h3 id="direct-term-title" style="font-size:15px;font-weight:700;">Direct Term Grade Entry</h3>
+                <span class="badge badge-direct">Manual Override</span>
+              </div>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+                Enter your known term grade (e.g., <code>88.45</code> or <code>78/100</code>). Your detailed Lecture/Lab scores remain saved underneath.
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input id="input-direct-term" type="text" inputmode="decimal" placeholder="e.g. 88.45" style="width:170px;" />
+              <div id="badge-direct-term" class="score-badge-slot"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Lecture & Laboratory Component Cards (shown when toggle-direct-term is OFF) -->
         <div id="calc-inputs-grid" class="calc-grid"></div>
 
         <!-- Live Term Grade Equation & GWA Impact Bar -->
         <div id="live-equation-bar" class="equation-bar tabular"></div>
 
-        <!-- Semester Final (Comprehensive) Exam Card -->
+        <!-- Semester Final (Comprehensive) Exam & Direct Semester Grade Card -->
         <div class="card final-exam-card">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:14px;">Semester Final (Comprehensive) Exam</strong>
-              <span class="badge badge-direct">20% of Sem Grade</span>
+          <div class="final-exam-row">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:14px;">Semester Final (Comprehensive) Exam</strong>
+                <span class="badge badge-direct">20% of Sem Grade</span>
+              </div>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">
+                Combined with 80% of the mean of Prelim, Midterm, and Pre-Final term grades.
+              </p>
             </div>
-            <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">
-              Combined with 80% of the mean of Prelim, Midterm, and Pre-Final term grades.
-            </p>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input id="calc-final-exam" type="text" inputmode="decimal" placeholder="e.g. 72/100 or 83.2" style="width:180px;" />
+              <div id="calc-final-badge" class="score-badge-slot"></div>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <input id="calc-final-exam" type="text" inputmode="decimal" placeholder="e.g. 72/100 or 83.2" style="width:180px;" />
-            <div id="calc-final-badge" class="score-badge-slot"></div>
+
+          <div style="border-top:1px solid #f1f5f9;padding-top:12px;" class="final-exam-row">
+            <label class="switch-label">
+              <span class="switch switch-sm">
+                <input type="checkbox" id="toggle-direct-sem" />
+                <span class="switch-slider"></span>
+              </span>
+              <div>
+                <span style="font-size:12.5px;font-weight:700;">Enter Semester Grade Directly</span>
+                <span style="font-size:11.5px;color:var(--text-muted);margin-left:6px;">Override the entire semester grade directly</span>
+              </div>
+            </label>
+            <div id="direct-sem-input-wrap" class="hidden" style="display:flex;align-items:center;gap:10px;">
+              <input id="input-direct-sem" type="text" inputmode="decimal" placeholder="e.g. 87.50" style="width:160px;" />
+              <div id="badge-direct-sem" class="score-badge-slot"></div>
+            </div>
           </div>
         </div>
 
@@ -1027,7 +1237,7 @@
             <div>
               <h2 style="font-size:16px;font-weight:700;">Target Grade Solver</h2>
               <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-                Calculate the score you need on remaining terms or the Final Exam. Never alters your saved grades.
+                Calculate the exact score needed on your Final Exam, Pre-Final, or 2nd Semester. Never alters saved grades.
               </p>
             </div>
 
@@ -1045,7 +1255,7 @@
                 </select>
               </div>
               <div class="control-field">
-                <label for="sim-target" class="field-label">Target Sem Grade (%)</label>
+                <label for="sim-target" class="field-label">Target Grade (%)</label>
                 <input id="sim-target" type="number" step="0.1" min="40" max="100" value="75" />
               </div>
             </div>
@@ -1060,8 +1270,9 @@
             <div class="control-field">
               <label for="sim-solve-for" class="field-label">Solve For</label>
               <select id="sim-solve-for">
-                <option value="final">Needed Final Comprehensive Exam (20%)</option>
-                <option value="terms">Needed Average on Remaining Term(s)</option>
+                <option value="final">Required Final Exam for Semester Grade</option>
+                <option value="prefinal">Required Pre-Final for Semester Grade</option>
+                <option value="sem2">Required 2nd Semester for Yearly Course Grade</option>
               </select>
             </div>
 
@@ -1082,14 +1293,14 @@
 
             <div class="kpi-card primary" style="flex-direction:row;align-items:center;flex-wrap:wrap;">
               <div>
-                <div class="kpi-label">Projected Yearly GWA</div>
+                <div class="kpi-label">Simulated Yearly GWA</div>
                 <div class="kpi-val-row" style="margin-top:4px;">
                   <span id="sandbox-proj-gwa" class="kpi-val tabular">--</span>
                   <span id="sandbox-delta" class="badge hidden"></span>
                 </div>
               </div>
               <div style="text-align:right;">
-                <div class="kpi-sub">Current Real GWA</div>
+                <div class="kpi-sub">Real Yearly GWA</div>
                 <div id="sandbox-real-gwa" style="font-size:16px;font-weight:700;margin-top:2px;" class="tabular">--</div>
               </div>
             </div>
@@ -1144,13 +1355,15 @@
           sem1Hrs: 153, sem2Hrs: 153, totalHrs: 306, weightPct: 24.6,
           lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '81 Lec, 72 Prac', sem2Split: '81 Lec, 72 Prac',
-          formulaText: '60% Lec / 40% Lab • Lab Formative (35%): (Lab Quizzes Avg + Long Lab Quiz + Lab Manual) / 3 • Lab Exams (65%): (Practical + Written) / 2'
+          labExamNote: '',
+          formulaText: '60% Lec / 40% Lab • Lab Formative (35%): (Lab Quizzes + Long Lab Quiz + Manual) / 3 • Lab Exams (65%): (Practical + Written) / 2'
         },
         {
           id: 'pharma', name: 'Pharmacology', type: 'standard_lab',
           sem1Hrs: 90, sem2Hrs: 90, totalHrs: 180, weightPct: 14.5,
           lecWeight: 0.65, labWeight: 0.35,
           sem1Split: '54 Lec, 36 Prac', sem2Split: '54 Lec, 36 Prac',
+          labExamNote: ' (incl. research output)',
           formulaText: '65% Lec / 35% Lab • Each: 35% Formative (Simple or 35/65 Split) + 65% Term Exam (incl. research output for Lab)'
         },
         {
@@ -1158,20 +1371,23 @@
           sem1Hrs: 36, sem2Hrs: 36, totalHrs: 72, weightPct: 5.8,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '36 Lec', sem2Split: '36 Lec',
+          labExamNote: '',
           formulaText: '100% Lecture • 35% Formative (Simple or 35/65 Split) + 65% Lecture Term Exam'
         },
         {
-          id: 'asm2', name: 'Art & Science of Med 2', type: 'asm2',
+          id: 'asm2', name: 'Art & Science of Med 2', type: 'standard_lab',
           sem1Hrs: 72, sem2Hrs: 72, totalHrs: 144, weightPct: 11.6,
           lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '36 Lec, 36 Prac', sem2Split: '36 Lec, 36 Prac',
-          formulaText: '60% Lec / 40% Lab • Lab = 100% Return Demonstrations & Oral Exams'
+          labExamNote: '',
+          formulaText: '60% Lec / 40% Lab • Each: 35% Formative (Simple or 35/65 Split) + 65% Term Exam'
         },
         {
           id: 'neuro2', name: 'Neuroscience 2', type: 'lec_only',
           sem1Hrs: 54, sem2Hrs: 54, totalHrs: 108, weightPct: 8.7,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '54 Lec', sem2Split: '54 Lec',
+          labExamNote: '',
           formulaText: '100% Lecture • 35% Formative (Simple or 35/65 Split) + 65% Lecture Term Exam'
         },
         {
@@ -1179,6 +1395,7 @@
           sem1Hrs: 54, sem2Hrs: 0, totalHrs: 54, weightPct: 4.3,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '54 Lec', sem2Split: '-',
+          labExamNote: '',
           formulaText: '1st Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
@@ -1186,13 +1403,15 @@
           sem1Hrs: 162, sem2Hrs: 108, totalHrs: 270, weightPct: 21.7,
           lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '90 Lec, 72 Prac', sem2Split: '72 Lec, 36 Prac',
-          formulaText: '60% Lec / 40% Lab • Lab: 35% (Lab Evals Avg + SGD + Manual)/3 & 65% (Written + Moving)/2 • Course: 60% 1st Sem + 40% 2nd Sem'
+          labExamNote: '',
+          formulaText: '60% Lec / 40% Lab • Lab: 35% (Lab Evals + SGD + Manual)/3 & 65% (Written + Moving)/2 • Course: 60% 1st Sem + 40% 2nd Sem'
         },
         {
           id: 'res2', name: 'Research 2', type: 'lec_only',
           sem1Hrs: 36, sem2Hrs: 0, totalHrs: 36, weightPct: 2.9,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '36 Lec', sem2Split: '-',
+          labExamNote: '',
           formulaText: '1st Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
@@ -1200,6 +1419,7 @@
           sem1Hrs: 0, sem2Hrs: 36, totalHrs: 36, weightPct: 2.9,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '-', sem2Split: '36 Lec',
+          labExamNote: '',
           formulaText: '2nd Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
@@ -1207,6 +1427,7 @@
           sem1Hrs: 0, sem2Hrs: 36, totalHrs: 36, weightPct: 2.9,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '-', sem2Split: '36 Lec',
+          labExamNote: '',
           formulaText: '2nd Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         }
       ];
@@ -1241,7 +1462,8 @@
           .replace(/>/g, '&gt;');
       }
 
-      function parseScore(rawStr) {
+      function parseScore(rawStr, decimals) {
+        const dec = decimals === 2 ? 2 : 1;
         const s = String(rawStr == null ? '' : rawStr).trim();
         if (!s) return { valid: false, empty: true, mode: null, value: null, error: null };
 
@@ -1254,8 +1476,9 @@
             return { valid: false, empty: false, mode: 'fraction', value: null, error: 'Check numbers' };
           }
           const clampedRatio = Math.min(num / den, 1.5);
-          const transmuted = round1(clampedRatio * 60 + 40);
-          return { valid: true, empty: false, mode: 'fraction', value: transmuted, error: num > den ? 'Above 100%' : null };
+          const rawTrans = clampedRatio * 60 + 40;
+          const transmuted = dec === 2 ? round2(rawTrans) : round1(rawTrans);
+          return { valid: true, empty: false, mode: 'fraction', value: transmuted, error: null };
         }
 
         const cleaned = s.replace(/%$/, '').trim();
@@ -1266,24 +1489,25 @@
         if (isNaN(val) || val < 0 || val > 100) {
           return { valid: false, empty: false, mode: 'direct', value: null, error: '0–100 only' };
         }
-        return { valid: true, empty: false, mode: 'direct', value: round1(val), error: null };
+        return { valid: true, empty: false, mode: 'direct', value: dec === 2 ? round2(val) : round1(val), error: null };
       }
 
-      function renderScoreBadge(rawStr) {
-        const p = parseScore(rawStr);
+      function renderScoreBadge(rawStr, decimals) {
+        const dec = decimals === 2 ? 2 : 1;
+        const p = parseScore(rawStr, dec);
         if (p.empty) return '<span class="text-muted">--</span>';
         if (!p.valid) return '<span class="badge badge-err">' + p.error + '</span>';
         if (p.mode === 'fraction') {
-          return '<span class="badge badge-base40">Base 40 &rarr; ' + p.value.toFixed(1) + '%</span>';
+          return '<span class="badge badge-base40">Base 40 &rarr; ' + p.value.toFixed(dec) + '%</span>';
         }
-        return '<span class="badge badge-direct">Direct % &rarr; ' + p.value.toFixed(1) + '%</span>';
+        return '<span class="badge badge-direct">Direct % &rarr; ' + p.value.toFixed(dec) + '%</span>';
       }
 
       function meanOfArray(arr) {
         if (!Array.isArray(arr)) return null;
         const vals = [];
         for (let i = 0; i < arr.length; i++) {
-          const p = parseScore(arr[i]);
+          const p = parseScore(arr[i], 1);
           if (p.valid) vals.push(p.value);
         }
         if (vals.length === 0) return null;
@@ -1296,6 +1520,8 @@
       // =========================================================================
       function createEmptyTerm(type) {
         const base = {
+          useDirect: false,
+          directGrade: '',
           lecSplit: false,
           lecEvals: ['', ''],
           lecQuizzes: ['', ''],
@@ -1320,14 +1546,14 @@
           base.labQuizzes = ['', ''];
           base.labLongExams = [''];
           base.labExam = '';
-        } else if (type === 'asm2') {
-          base.retDemos = ['', ''];
         }
         return base;
       }
 
       function createEmptySem(type) {
         return {
+          useDirect: false,
+          directGrade: '',
           prelim: createEmptyTerm(type),
           midterm: createEmptyTerm(type),
           prefinal: createEmptyTerm(type),
@@ -1349,6 +1575,8 @@
       function sanitizeTerm(raw, type) {
         const clean = createEmptyTerm(type);
         if (!raw || typeof raw !== 'object') return clean;
+        clean.useDirect = Boolean(raw.useDirect);
+        if (raw.directGrade !== undefined) clean.directGrade = String(raw.directGrade);
         clean.lecSplit = Boolean(raw.lecSplit);
         if (Array.isArray(raw.lecEvals) && raw.lecEvals.length > 0) clean.lecEvals = raw.lecEvals.map(String);
         if (Array.isArray(raw.lecQuizzes) && raw.lecQuizzes.length > 0) clean.lecQuizzes = raw.lecQuizzes.map(String);
@@ -1370,11 +1598,11 @@
         } else if (type === 'standard_lab') {
           clean.labSplit = Boolean(raw.labSplit);
           if (Array.isArray(raw.labEvals) && raw.labEvals.length > 0) clean.labEvals = raw.labEvals.map(String);
+          // Migrate old ASM2 retDemos into labEvals if present
+          else if (Array.isArray(raw.retDemos) && raw.retDemos.length > 0) clean.labEvals = raw.retDemos.map(String);
           if (Array.isArray(raw.labQuizzes) && raw.labQuizzes.length > 0) clean.labQuizzes = raw.labQuizzes.map(String);
           if (Array.isArray(raw.labLongExams) && raw.labLongExams.length > 0) clean.labLongExams = raw.labLongExams.map(String);
           if (raw.labExam !== undefined) clean.labExam = String(raw.labExam);
-        } else if (type === 'asm2') {
-          if (Array.isArray(raw.retDemos) && raw.retDemos.length > 0) clean.retDemos = raw.retDemos.map(String);
         }
         return clean;
       }
@@ -1389,6 +1617,8 @@
             if (!clean[sub.id][semKey]) return;
             const rawSem = rawSub[semKey];
             if (!rawSem || typeof rawSem !== 'object') return;
+            clean[sub.id][semKey].useDirect = Boolean(rawSem.useDirect);
+            if (rawSem.directGrade !== undefined) clean[sub.id][semKey].directGrade = String(rawSem.directGrade);
             TERM_KEYS.forEach(function (tk) {
               clean[sub.id][semKey][tk] = sanitizeTerm(rawSem[tk], sub.type);
             });
@@ -1423,6 +1653,8 @@
       // =========================================================================
       function computeTermDetailed(sub, termData) {
         const res = {
+          useDirect: Boolean(termData.useDirect),
+          directVal: null,
           lecWeight: sub.lecWeight,
           labWeight: sub.labWeight,
           lecSplit: Boolean(termData.lecSplit),
@@ -1451,8 +1683,18 @@
           labGrade: null,
           labToTerm: null,
 
-          termGrade: null
+          termGrade: null,
+          isDirectUsed: false
         };
+
+        // Check Direct Term Override
+        const directP = parseScore(termData.directGrade, 2);
+        res.directVal = directP.valid ? directP.value : null;
+        if (res.useDirect && res.directVal !== null) {
+          res.termGrade = res.directVal;
+          res.isDirectUsed = true;
+          return res;
+        }
 
         // --- Lecture Component ---
         if (res.lecSplit) {
@@ -1469,7 +1711,7 @@
           res.lecFormAvg = meanOfArray(termData.lecEvals);
         }
 
-        const lecExamParsed = parseScore(termData.lecExam);
+        const lecExamParsed = parseScore(termData.lecExam, 1);
         res.lecExamVal = lecExamParsed.valid ? lecExamParsed.value : null;
 
         if (res.lecFormAvg !== null) {
@@ -1496,8 +1738,8 @@
         // --- Laboratory Component ---
         if (sub.type === 'micropara') {
           res.labEvalsAvg = meanOfArray(termData.labEvals);
-          const sgdP = parseScore(termData.sgd);
-          const manP = parseScore(termData.labManual);
+          const sgdP = parseScore(termData.sgd, 1);
+          const manP = parseScore(termData.labManual, 1);
           const parts = [];
           if (res.labEvalsAvg !== null) parts.push(res.labEvalsAvg);
           if (sgdP.valid) parts.push(sgdP.value);
@@ -1507,8 +1749,8 @@
             res.labFormAvg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
           }
 
-          const wrP = parseScore(termData.writtenLab);
-          const mvP = parseScore(termData.movingLab);
+          const wrP = parseScore(termData.writtenLab, 1);
+          const mvP = parseScore(termData.movingLab, 1);
           const examParts = [];
           if (wrP.valid) examParts.push(wrP.value);
           if (mvP.valid) examParts.push(mvP.value);
@@ -1517,8 +1759,8 @@
           }
         } else if (sub.type === 'genpath') {
           res.labEvalsAvg = meanOfArray(termData.labQuizzes);
-          const cpcP = parseScore(termData.cpc);
-          const manP = parseScore(termData.labManual);
+          const cpcP = parseScore(termData.cpc, 1);
+          const manP = parseScore(termData.labManual, 1);
           const parts = [];
           if (res.labEvalsAvg !== null) parts.push(res.labEvalsAvg);
           if (cpcP.valid) parts.push(cpcP.value);
@@ -1528,8 +1770,8 @@
             res.labFormAvg = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
           }
 
-          const peP = parseScore(termData.pe);
-          const weP = parseScore(termData.we);
+          const peP = parseScore(termData.pe, 1);
+          const weP = parseScore(termData.we, 1);
           const examParts = [];
           if (peP.valid) examParts.push(peP.value);
           if (weP.valid) examParts.push(weP.value);
@@ -1550,17 +1792,11 @@
           } else {
             res.labFormAvg = meanOfArray(termData.labEvals);
           }
-          const labExamP = parseScore(termData.labExam);
+          const labExamP = parseScore(termData.labExam, 1);
           res.labExamAvg = labExamP.valid ? labExamP.value : null;
-        } else if (sub.type === 'asm2') {
-          const rdAvg = meanOfArray(termData.retDemos);
-          if (rdAvg !== null) {
-            res.labFormAvg = rdAvg;
-            res.labGrade = round2(rdAvg);
-          }
         }
 
-        if (sub.labWeight > 0 && sub.type !== 'asm2') {
+        if (sub.labWeight > 0) {
           if (res.labFormAvg !== null) {
             res.labFormToLab = res.labFormAvg * 0.35;
             res.labFormToTerm = res.labFormToLab * sub.labWeight;
@@ -1600,19 +1836,39 @@
 
       function computeSemester(sub, semData) {
         if (!semData) {
-          return { prelim: null, midterm: null, prefinal: null, termsMean: null, finalExam: null, semGrade: null, inProgress: false };
+          return {
+            prelim: null, midterm: null, prefinal: null,
+            prelimDirect: false, midtermDirect: false, prefinalDirect: false,
+            termsMean: null, finalExam: null, semGrade: null,
+            isDirectUsed: false, inProgress: false
+          };
         }
-        const prelim = computeTermDetailed(sub, semData.prelim).termGrade;
-        const midterm = computeTermDetailed(sub, semData.midterm).termGrade;
-        const prefinal = computeTermDetailed(sub, semData.prefinal).termGrade;
+        const pDet = computeTermDetailed(sub, semData.prelim);
+        const mDet = computeTermDetailed(sub, semData.midterm);
+        const pfDet = computeTermDetailed(sub, semData.prefinal);
+
+        const prelim = pDet.termGrade;
+        const midterm = mDet.termGrade;
+        const prefinal = pfDet.termGrade;
 
         const validTerms = [prelim, midterm, prefinal].filter(function (v) { return v !== null; });
         const termsMean = validTerms.length > 0
           ? validTerms.reduce(function (a, b) { return a + b; }, 0) / validTerms.length
           : null;
 
-        const finalP = parseScore(semData.finalExam);
+        const finalP = parseScore(semData.finalExam, 1);
         const finalExam = finalP.valid ? finalP.value : null;
+
+        // Check Direct Semester Override
+        const directSemP = parseScore(semData.directGrade, 2);
+        if (semData.useDirect && directSemP.valid) {
+          return {
+            prelim: prelim, midterm: midterm, prefinal: prefinal,
+            prelimDirect: pDet.isDirectUsed, midtermDirect: mDet.isDirectUsed, prefinalDirect: pfDet.isDirectUsed,
+            termsMean: termsMean, finalExam: finalExam, semGrade: directSemP.value,
+            isDirectUsed: true, inProgress: false
+          };
+        }
 
         let semGrade = null;
         let inProgress = false;
@@ -1628,7 +1884,12 @@
           inProgress = true;
         }
 
-        return { prelim: prelim, midterm: midterm, prefinal: prefinal, termsMean: termsMean, finalExam: finalExam, semGrade: semGrade, inProgress: inProgress };
+        return {
+          prelim: prelim, midterm: midterm, prefinal: prefinal,
+          prelimDirect: pDet.isDirectUsed, midtermDirect: mDet.isDirectUsed, prefinalDirect: pfDet.isDirectUsed,
+          termsMean: termsMean, finalExam: finalExam, semGrade: semGrade,
+          isDirectUsed: false, inProgress: inProgress
+        };
       }
 
       function computeSubject(sub) {
@@ -1711,6 +1972,7 @@
       let appData = loadData();
       let activeView = 'dashboard';
       let tableMode = 'sem1';
+      let quickEntryMode = false;
       let calcSubjectId = 'gen_path';
       let calcSem = 'sem1';
       let calcTerm = 'prelim';
@@ -1732,7 +1994,7 @@
       }
 
       // =========================================================================
-      // 6. VIEW 1: DASHBOARD & MASTER TABLE
+      // 6. VIEW 1: DASHBOARD & MASTER TABLE (WITH QUICK ENTRY MODE)
       // =========================================================================
       function setKpiBadge(el, val, dark) {
         if (val === null) {
@@ -1745,9 +2007,7 @@
         el.textContent = pass ? 'PASSING' : 'FAILING';
       }
 
-      function renderDashboard() {
-        const gwa = computeAllGWA();
-
+      function updateDashboardKpisOnly(gwa) {
         document.getElementById('kpi-year-gwa').textContent = fmt2(gwa.yearGwa);
         document.getElementById('kpi-year-hrs').textContent = gwa.yearHrs.toLocaleString() + ' / 1,242 hrs';
         setKpiBadge(document.getElementById('kpi-year-badge'), gwa.yearGwa, true);
@@ -1761,6 +2021,50 @@
         setKpiBadge(document.getElementById('kpi-sem2-badge'), gwa.sem2Gwa, false);
 
         document.getElementById('kpi-passing-count').textContent = gwa.passingCount + ' / ' + gwa.gradedCount;
+      }
+
+      // Updates calculated cells in-place while typing in Quick Entry Mode
+      function updateMasterQuickRowInPlace(subId) {
+        const gwa = computeAllGWA();
+        updateDashboardKpisOnly(gwa);
+
+        const r = gwa.results[subId];
+        const courseEl = document.getElementById('qe-course-' + subId);
+        if (courseEl) {
+          courseEl.className = 'tabular ' + (r.courseGrade === null ? 'text-muted' : (r.courseGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail'));
+          courseEl.style.fontWeight = '800';
+          courseEl.textContent = fmt2(r.courseGrade);
+        }
+
+        const statusEl = document.getElementById('qe-status-' + subId);
+        if (statusEl) {
+          statusEl.innerHTML = r.courseGrade === null
+            ? '<span class="text-muted">--</span>'
+            : (r.courseGrade >= PASSING_GRADE ? '<span class="badge badge-pass">PASS</span>' : '<span class="badge badge-fail">FAIL</span>');
+        }
+
+        ['sem1', 'sem2'].forEach(function (sk) {
+          const semInput = document.querySelector('[data-qe-type="sem"][data-qe-sub="' + subId + '"][data-qe-sem="' + sk + '"]');
+          if (semInput && document.activeElement !== semInput) {
+            const semData = appData[subId][sk];
+            const semR = r[sk];
+            if (semData && !semData.useDirect) {
+              semInput.value = '';
+              semInput.placeholder = semR.semGrade !== null ? semR.semGrade.toFixed(2) : '--';
+              semInput.classList.remove('is-direct');
+            }
+          }
+        });
+      }
+
+      function renderDashboard() {
+        const gwa = computeAllGWA();
+        updateDashboardKpisOnly(gwa);
+
+        document.getElementById('quick-entry-hint').classList.toggle('hidden', !quickEntryMode);
+        document.getElementById('master-subtitle').textContent = quickEntryMode
+          ? 'Type your known Term, Final Exam, or Semester grades directly below. Clear any box to revert to calculated.'
+          : 'Click any subject row or term cell to jump directly into its Term Grade Calculator breakdown.';
 
         const thead = document.getElementById('master-thead');
         const tbody = document.getElementById('master-tbody');
@@ -1783,17 +2087,54 @@
             const hrs = isS1 ? sub.sem1Hrs : sub.sem2Hrs;
             const r = gwa.results[sub.id];
             const semR = isS1 ? r.sem1 : r.sem2;
+            const semData = appData[sub.id][tableMode];
             const available = hrs > 0;
+            const courseCls = r.courseGrade === null ? 'text-muted' : (r.courseGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
 
-            function gradeCell(val, termKey) {
+            if (quickEntryMode) {
+              function quickTermCell(tk, val) {
+                if (!available) return '<td class="text-muted">&mdash;</td>';
+                const td = semData[tk];
+                const rawVal = td.useDirect ? td.directGrade : '';
+                const ph = val !== null ? val.toFixed(2) : '--';
+                return '<td><input type="text" inputmode="decimal" class="quick-input tabular ' + (td.useDirect ? 'is-direct' : '') + '" value="' + escapeAttr(rawVal) + '" placeholder="' + ph + '" data-qe-type="term" data-qe-sub="' + sub.id + '" data-qe-sem="' + tableMode + '" data-qe-term="' + tk + '" /></td>';
+              }
+
+              const finalInputHtml = !available
+                ? '<td class="text-muted">&mdash;</td>'
+                : '<td><input type="text" inputmode="decimal" class="quick-input tabular" value="' + escapeAttr(semData.finalExam) + '" placeholder="--" data-qe-type="final" data-qe-sub="' + sub.id + '" data-qe-sem="' + tableMode + '" /></td>';
+
+              const semInputHtml = !available
+                ? '<td class="text-muted">&mdash;</td>'
+                : '<td><input type="text" inputmode="decimal" class="quick-input tabular ' + (semData.useDirect ? 'is-direct' : '') + '" value="' + escapeAttr(semData.useDirect ? semData.directGrade : '') + '" placeholder="' + (semR.semGrade !== null ? semR.semGrade.toFixed(2) : '--') + '" data-qe-type="sem" data-qe-sub="' + sub.id + '" data-qe-sem="' + tableMode + '" /></td>';
+
+              return '<tr>' +
+                '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (available ? tableMode : (isS1 ? 'sem2' : 'sem1')) + '" data-jump-term="prelim">' +
+                  '<div class="sub-name">' + sub.name + '</div>' +
+                  '<div class="sub-meta">' + (isS1 ? sub.sem1Split : sub.sem2Split) + '</div>' +
+                '</td>' +
+                '<td class="tabular"><div style="font-weight:600;">' + (available ? hrs + 'h' : '—') + '</div><div class="sub-meta">' + sub.weightPct.toFixed(1) + '% yr</div></td>' +
+                quickTermCell('prelim', semR.prelim) +
+                quickTermCell('midterm', semR.midterm) +
+                quickTermCell('prefinal', semR.prefinal) +
+                finalInputHtml +
+                semInputHtml +
+                '<td id="qe-course-' + sub.id + '" class="tabular ' + courseCls + '" style="font-weight:800;">' + fmt2(r.courseGrade) + '</td>' +
+              '</tr>';
+            }
+
+            function gradeCell(val, isDir, termKey) {
               if (!available) return '<td class="text-muted">&mdash;</td>';
               const cls = val === null ? 'text-muted' : (val >= PASSING_GRADE ? 'text-pass' : 'text-fail');
-              return '<td class="clickable-cell tabular ' + cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="' + tableMode + '" data-jump-term="' + termKey + '">' + fmt2(val) + '</td>';
+              const dirBadge = isDir ? '<span class="badge badge-direct-mini">Direct</span>' : '';
+              return '<td class="clickable-cell tabular ' + cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="' + tableMode + '" data-jump-term="' + termKey + '">' + fmt2(val) + dirBadge + '</td>';
             }
 
             const finalCls = semR.finalExam === null ? 'text-muted' : (semR.finalExam >= PASSING_GRADE ? 'text-pass' : 'text-fail');
             const semCls = semR.semGrade === null ? 'text-muted' : (semR.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
-            const courseCls = r.courseGrade === null ? 'text-muted' : (r.courseGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            const semBadge = semR.isDirectUsed
+              ? '<span class="badge badge-direct-mini">Direct</span>'
+              : (semR.inProgress && semR.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '');
 
             return '<tr>' +
               '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (available ? tableMode : (isS1 ? 'sem2' : 'sem1')) + '" data-jump-term="prelim">' +
@@ -1801,11 +2142,11 @@
                 '<div class="sub-meta">' + (isS1 ? sub.sem1Split : sub.sem2Split) + '</div>' +
               '</td>' +
               '<td class="tabular"><div style="font-weight:600;">' + (available ? hrs + 'h' : '—') + '</div><div class="sub-meta">' + sub.weightPct.toFixed(1) + '% yr</div></td>' +
-              gradeCell(semR.prelim, 'prelim') +
-              gradeCell(semR.midterm, 'midterm') +
-              gradeCell(semR.prefinal, 'prefinal') +
+              gradeCell(semR.prelim, semR.prelimDirect, 'prelim') +
+              gradeCell(semR.midterm, semR.midtermDirect, 'midterm') +
+              gradeCell(semR.prefinal, semR.prefinalDirect, 'prefinal') +
               '<td class="tabular ' + finalCls + '" style="font-weight:600;">' + (available ? fmt1(semR.finalExam) : '&mdash;') + '</td>' +
-              '<td class="tabular ' + semCls + '" style="font-weight:800;">' + (available ? fmt2(semR.semGrade) + (semR.inProgress && semR.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '') : '&mdash;') + '</td>' +
+              '<td class="tabular ' + semCls + '" style="font-weight:800;">' + (available ? fmt2(semR.semGrade) + semBadge : '&mdash;') + '</td>' +
               '<td class="tabular ' + courseCls + '" style="font-weight:800;">' + fmt2(r.courseGrade) + '</td>' +
             '</tr>';
           }).join('');
@@ -1823,12 +2164,34 @@
 
           tbody.innerHTML = SUBJECTS.map(function (sub) {
             const r = gwa.results[sub.id];
-            const s1Cls = r.sem1.semGrade === null ? 'text-muted' : (r.sem1.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
-            const s2Cls = r.sem2.semGrade === null ? 'text-muted' : (r.sem2.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
             const cCls = r.courseGrade === null ? 'text-muted' : (r.courseGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
             const statusHtml = r.courseGrade === null
               ? '<span class="text-muted">--</span>'
               : (r.courseGrade >= PASSING_GRADE ? '<span class="badge badge-pass">PASS</span>' : '<span class="badge badge-fail">FAIL</span>');
+
+            if (quickEntryMode) {
+              function quickSemCell(sk, hrs, semR) {
+                if (hrs === 0) return '<td class="text-muted">&mdash;</td>';
+                const sd = appData[sub.id][sk];
+                return '<td><input type="text" inputmode="decimal" class="quick-input tabular ' + (sd.useDirect ? 'is-direct' : '') + '" value="' + escapeAttr(sd.useDirect ? sd.directGrade : '') + '" placeholder="' + (semR.semGrade !== null ? semR.semGrade.toFixed(2) : '--') + '" data-qe-type="sem" data-qe-sub="' + sub.id + '" data-qe-sem="' + sk + '" /></td>';
+              }
+
+              return '<tr>' +
+                '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (sub.sem1Hrs > 0 ? 'sem1' : 'sem2') + '" data-jump-term="prelim">' +
+                  '<div class="sub-name">' + sub.name + '</div>' +
+                  '<div class="sub-meta">' + (sub.id === 'micro_para' ? '60% 1st Sem / 40% 2nd Sem' : (sub.sem1Hrs > 0 && sub.sem2Hrs > 0 ? 'Yearly (50/50)' : (sub.sem1Hrs > 0 ? '1st Sem Only' : '2nd Sem Only'))) + '</div>' +
+                '</td>' +
+                '<td class="tabular" style="font-weight:600;">' + sub.totalHrs + ' hrs</td>' +
+                '<td class="tabular" style="font-weight:600;">' + sub.weightPct.toFixed(1) + '%</td>' +
+                quickSemCell('sem1', sub.sem1Hrs, r.sem1) +
+                quickSemCell('sem2', sub.sem2Hrs, r.sem2) +
+                '<td id="qe-course-' + sub.id + '" class="tabular ' + cCls + '" style="font-weight:800;">' + fmt2(r.courseGrade) + '</td>' +
+                '<td id="qe-status-' + sub.id + '">' + statusHtml + '</td>' +
+              '</tr>';
+            }
+
+            const s1Cls = r.sem1.semGrade === null ? 'text-muted' : (r.sem1.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            const s2Cls = r.sem2.semGrade === null ? 'text-muted' : (r.sem2.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
 
             return '<tr>' +
               '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (sub.sem1Hrs > 0 ? 'sem1' : 'sem2') + '" data-jump-term="prelim">' +
@@ -1837,8 +2200,8 @@
               '</td>' +
               '<td class="tabular" style="font-weight:600;">' + sub.totalHrs + ' hrs</td>' +
               '<td class="tabular" style="font-weight:600;">' + sub.weightPct.toFixed(1) + '%</td>' +
-              '<td class="clickable-cell tabular ' + s1Cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="sem1" data-jump-term="prelim">' + (sub.sem1Hrs > 0 ? fmt2(r.sem1.semGrade) : '&mdash;') + '</td>' +
-              '<td class="clickable-cell tabular ' + s2Cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="sem2" data-jump-term="prelim">' + (sub.sem2Hrs > 0 ? fmt2(r.sem2.semGrade) : '&mdash;') + '</td>' +
+              '<td class="clickable-cell tabular ' + s1Cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="sem1" data-jump-term="prelim">' + (sub.sem1Hrs > 0 ? fmt2(r.sem1.semGrade) + (r.sem1.isDirectUsed ? '<span class="badge badge-direct-mini">Direct</span>' : '') : '&mdash;') + '</td>' +
+              '<td class="clickable-cell tabular ' + s2Cls + '" style="font-weight:700;" data-jump-sub="' + sub.id + '" data-jump-sem="sem2" data-jump-term="prelim">' + (sub.sem2Hrs > 0 ? fmt2(r.sem2.semGrade) + (r.sem2.isDirectUsed ? '<span class="badge badge-direct-mini">Direct</span>' : '') : '&mdash;') + '</td>' +
               '<td class="tabular ' + cCls + '" style="font-weight:800;">' + fmt2(r.courseGrade) + '</td>' +
               '<td>' + statusHtml + '</td>' +
             '</tr>';
@@ -1847,14 +2210,14 @@
       }
 
       // =========================================================================
-      // 7. VIEW 2: TERM CALCULATOR (FULL STRUCTURE + IN-PLACE LIVE UPDATES)
+      // 7. VIEW 2: TERM GRADE CALCULATOR
       // =========================================================================
       function renderScoreRow(label, value, dataAttrs, removable) {
         return (
           '<div class="score-row">' +
             '<span class="score-row-label">' + label + '</span>' +
             '<input type="text" inputmode="decimal" class="score-input" value="' + escapeAttr(value) + '" placeholder="e.g. 16/20 or 88.0" ' + dataAttrs + ' />' +
-            '<div class="score-badge-slot">' + renderScoreBadge(value) + '</div>' +
+            '<div class="score-badge-slot">' + renderScoreBadge(value, 1) + '</div>' +
             (removable ? '<button type="button" class="btn-remove" title="Remove row" ' + dataAttrs + '>&times;</button>' : '') +
           '</div>'
         );
@@ -1888,241 +2251,250 @@
         // Dynamic Formula Pill
         const gpSecondItem = calcTerm === 'prefinal' ? 'CPC' : 'Long Lab Quiz';
         const formulaDisplay = sub.type === 'genpath'
-          ? '60% Lec / 40% Lab • Lab Formative (35%): (Lab Quizzes Avg + ' + gpSecondItem + ' + Lab Manual) / 3 • Lab Exams (65%): (Practical + Written) / 2'
+          ? '60% Lec / 40% Lab • Lab Formative (35%): (Lab Quizzes + ' + gpSecondItem + ' + Manual) / 3 • Lab Exams (65%): (Practical + Written) / 2'
           : sub.formulaText;
         document.getElementById('calc-formula-wrap').innerHTML =
-          '<span class="formula-pill">Formula: ' + formulaDisplay + '</span>';
+          '<span class="formula-pill">' + formulaDisplay + '</span>';
 
+        // Direct Term Toggle State
+        const directTermToggle = document.getElementById('toggle-direct-term');
+        directTermToggle.checked = Boolean(termData.useDirect);
+
+        const directCard = document.getElementById('direct-term-card');
         const grid = document.getElementById('calc-inputs-grid');
-        grid.className = sub.labWeight === 0 ? 'calc-grid single-col' : 'calc-grid';
 
-        // --- Lecture Component Card ---
-        const allowLecSplit = sub.type === 'standard_lab' || sub.type === 'asm2' || sub.type === 'lec_only';
-        let lecFormHtml = '';
-        if (allowLecSplit && termData.lecSplit) {
-          lecFormHtml =
-            '<div class="sub-block">' +
-              '<div class="sub-block-head">' +
-                '<span class="sub-block-title">Short Quizzes (35% of 35% Formative)</span>' +
-                '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecQuizzes" style="padding:4px 10px;">+ Add Quiz</button>' +
-              '</div>' +
-              termData.lecQuizzes.map(function (v, i) {
-                return renderScoreRow('Quiz ' + (i + 1), v, 'data-arr="lecQuizzes" data-idx="' + i + '"', termData.lecQuizzes.length > 1);
-              }).join('') +
-            '</div>' +
-            '<div class="sub-block">' +
-              '<div class="sub-block-head">' +
-                '<span class="sub-block-title">Long Exams (65% of 35% Formative)</span>' +
-                '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
-              '</div>' +
-              termData.lecLongExams.map(function (v, i) {
-                return renderScoreRow('Long Exam ' + (i + 1), v, 'data-arr="lecLongExams" data-idx="' + i + '"', termData.lecLongExams.length > 1);
-              }).join('') +
-              '<div id="lec-formative-footer" class="sub-footer tabular"></div>' +
-            '</div>';
+        if (termData.useDirect) {
+          directCard.classList.remove('hidden');
+          grid.classList.add('hidden');
+          document.getElementById('direct-term-title').textContent =
+            sub.name + ' — ' + (calcSem === 'sem1' ? '1st Sem' : '2nd Sem') + ' ' + TERM_LABELS[calcTerm] + ' (Direct Entry)';
+          document.getElementById('input-direct-term').value = termData.directGrade || '';
+          document.getElementById('badge-direct-term').innerHTML = renderScoreBadge(termData.directGrade, 2);
         } else {
-          lecFormHtml =
-            '<div class="sub-block">' +
-              '<div class="sub-block-head">' +
-                '<span class="sub-block-title">Lecture Evals / Quizzes (35%)</span>' +
-                '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecEvals" style="padding:4px 10px;">+ Add Eval</button>' +
-              '</div>' +
-              termData.lecEvals.map(function (v, i) {
-                return renderScoreRow('Eval ' + (i + 1), v, 'data-arr="lecEvals" data-idx="' + i + '"', termData.lecEvals.length > 1);
-              }).join('') +
-              '<div id="lec-formative-footer" class="sub-footer tabular"></div>' +
-            '</div>';
-        }
+          directCard.classList.add('hidden');
+          grid.classList.remove('hidden');
+          grid.className = sub.labWeight === 0 ? 'calc-grid single-col' : 'calc-grid';
 
-        const lecWeightLabel = Math.round(sub.lecWeight * 100) + '% of Term';
-        const lecCardHtml =
-          '<div class="comp-card">' +
-            '<div style="display:flex;flex-direction:column;gap:16px;">' +
-              '<div class="comp-header">' +
-                '<div>' +
-                  '<h3>Lecture Component (' + lecWeightLabel + ')</h3>' +
-                  '<p>35% Formative Assessments + 65% Lecture Term Exam</p>' +
-                '</div>' +
-                (allowLecSplit
-                  ? '<label class="split-toggle"><input type="checkbox" id="toggle-lec-split" ' + (termData.lecSplit ? 'checked' : '') + ' /> Split Quizzes / Long Exams</label>'
-                  : '') +
-              '</div>' +
-              lecFormHtml +
+          // --- Lecture Component Card ---
+          const allowLecSplit = sub.type === 'standard_lab' || sub.type === 'lec_only';
+          let lecFormHtml = '';
+          if (allowLecSplit && termData.lecSplit) {
+            lecFormHtml =
               '<div class="sub-block">' +
-                '<span class="sub-block-title">Lecture Term Exam (65%)</span>' +
-                renderScoreRow('Term Exam', termData.lecExam, 'data-field="lecExam"', false) +
-                '<div id="lec-exam-footer" class="sub-footer tabular"></div>' +
+                '<div class="sub-block-head">' +
+                  '<span class="sub-block-title">Short Quizzes (35% of 35% Formative)</span>' +
+                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecQuizzes" style="padding:4px 10px;">+ Add Quiz</button>' +
+                '</div>' +
+                termData.lecQuizzes.map(function (v, i) {
+                  return renderScoreRow('Quiz ' + (i + 1), v, 'data-arr="lecQuizzes" data-idx="' + i + '"', termData.lecQuizzes.length > 1);
+                }).join('') +
               '</div>' +
-            '</div>' +
-            '<div id="lec-summary-footer" class="comp-summary-footer lec tabular"></div>' +
-          '</div>';
+              '<div class="sub-block">' +
+                '<div class="sub-block-head">' +
+                  '<span class="sub-block-title">Long Exams (65% of 35% Formative)</span>' +
+                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
+                '</div>' +
+                termData.lecLongExams.map(function (v, i) {
+                  return renderScoreRow('Long Exam ' + (i + 1), v, 'data-arr="lecLongExams" data-idx="' + i + '"', termData.lecLongExams.length > 1);
+                }).join('') +
+                '<div id="lec-formative-footer" class="sub-footer tabular"></div>' +
+              '</div>';
+          } else {
+            lecFormHtml =
+              '<div class="sub-block">' +
+                '<div class="sub-block-head">' +
+                  '<span class="sub-block-title">Lecture Evals / Quizzes (35%)</span>' +
+                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="lecEvals" style="padding:4px 10px;">+ Add Eval</button>' +
+                '</div>' +
+                termData.lecEvals.map(function (v, i) {
+                  return renderScoreRow('Eval ' + (i + 1), v, 'data-arr="lecEvals" data-idx="' + i + '"', termData.lecEvals.length > 1);
+                }).join('') +
+                '<div id="lec-formative-footer" class="sub-footer tabular"></div>' +
+              '</div>';
+          }
 
-        // --- Laboratory Component Card ---
-        let labCardHtml = '';
-        if (sub.type === 'genpath') {
-          const isPrefinal = calcTerm === 'prefinal';
-          const gpShort = isPrefinal ? 'CPC' : 'Long Lab Quiz';
-          const gpInputLabel = isPrefinal ? 'CPC Grade' : 'Long Lab Quiz';
-          labCardHtml =
+          const lecWeightLabel = Math.round(sub.lecWeight * 100) + '% of Term';
+          const lecCardHtml =
             '<div class="comp-card">' +
               '<div style="display:flex;flex-direction:column;gap:16px;">' +
                 '<div class="comp-header">' +
                   '<div>' +
-                    '<h3>Laboratory Component (40% of Term)</h3>' +
-                    '<p>35% Lab Formative (Lab Quizzes Avg, ' + gpShort + ', Lab Manual) &bull; 65% Lab Exams (Practical &amp; Written)</p>' +
+                    '<h3>Lecture Component (' + lecWeightLabel + ')</h3>' +
+                    '<p>35% Formative Assessments + 65% Lecture Term Exam</p>' +
+                  '</div>' +
+                  (allowLecSplit
+                    ? '<label class="switch-label" style="font-size:11.5px;font-weight:600;color:#475569;">' +
+                        '<span class="switch switch-sm"><input type="checkbox" id="toggle-lec-split" ' + (termData.lecSplit ? 'checked' : '') + ' /><span class="switch-slider"></span></span>' +
+                        'Split Quizzes &amp; Long Exams' +
+                      '</label>'
+                    : '') +
+                '</div>' +
+                lecFormHtml +
+                '<div class="sub-block">' +
+                  '<span class="sub-block-title">Lecture Term Exam (65%)</span>' +
+                  renderScoreRow('Term Exam', termData.lecExam, 'data-field="lecExam"', false) +
+                  '<div id="lec-exam-footer" class="sub-footer tabular"></div>' +
+                '</div>' +
+              '</div>' +
+              '<div id="lec-summary-footer" class="comp-summary-footer lec tabular"></div>' +
+            '</div>';
+
+          // --- Laboratory Component Card ---
+          let labCardHtml = '';
+          if (sub.type === 'genpath') {
+            const isPrefinal = calcTerm === 'prefinal';
+            const gpShort = isPrefinal ? 'CPC' : 'Long Lab Quiz';
+            const gpInputLabel = isPrefinal ? 'CPC Grade' : 'Long Lab Quiz';
+            labCardHtml =
+              '<div class="comp-card">' +
+                '<div style="display:flex;flex-direction:column;gap:16px;">' +
+                  '<div class="comp-header">' +
+                    '<div>' +
+                      '<h3>Laboratory Component (40% of Term)</h3>' +
+                      '<p>35% Lab Formative (Lab Quizzes, ' + gpShort + ', Lab Manual) &bull; 65% Lab Exams (Practical &amp; Written)</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="sub-block">' +
+                    '<div class="sub-block-head">' +
+                      '<span class="sub-block-title">Lab Quizzes (1/3 of Lab Formative)</span>' +
+                      '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labQuizzes" style="padding:4px 10px;">+ Add Quiz</button>' +
+                    '</div>' +
+                    termData.labQuizzes.map(function (v, i) {
+                      return renderScoreRow('Lab Quiz ' + (i + 1), v, 'data-arr="labQuizzes" data-idx="' + i + '"', termData.labQuizzes.length > 1);
+                    }).join('') +
+                    '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
+                  '</div>' +
+                  '<div class="sub-block">' +
+                    '<span class="sub-block-title">' + gpShort + ' &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
+                    renderScoreRow(gpInputLabel, termData.cpc, 'data-field="cpc"', false) +
+                    renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
+                    '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+                  '</div>' +
+                  '<div class="sub-block">' +
+                    '<span class="sub-block-title">Lab Term Exams (65% &mdash; Practical &amp; Written)</span>' +
+                    renderScoreRow('Practical Exam', termData.pe, 'data-field="pe"', false) +
+                    renderScoreRow('Written Exam', termData.we, 'data-field="we"', false) +
+                    '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
                   '</div>' +
                 '</div>' +
+                '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
+              '</div>';
+          } else if (sub.type === 'micropara') {
+            labCardHtml =
+              '<div class="comp-card">' +
+                '<div style="display:flex;flex-direction:column;gap:16px;">' +
+                  '<div class="comp-header">' +
+                    '<div>' +
+                      '<h3>Laboratory Component (40% of Term)</h3>' +
+                      '<p>35% Lab Formative (Lab Evals + SGD + Lab Manual) / 3 &bull; 65% (Written + Moving) / 2</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="sub-block">' +
+                    '<div class="sub-block-head">' +
+                      '<span class="sub-block-title">Lab Evals (1/3 of Lab Formative)</span>' +
+                      '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labEvals" style="padding:4px 10px;">+ Add Eval</button>' +
+                    '</div>' +
+                    termData.labEvals.map(function (v, i) {
+                      return renderScoreRow('Lab Eval ' + (i + 1), v, 'data-arr="labEvals" data-idx="' + i + '"', termData.labEvals.length > 1);
+                    }).join('') +
+                    '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
+                  '</div>' +
+                  '<div class="sub-block">' +
+                    '<span class="sub-block-title">SGD &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
+                    renderScoreRow('SGD Score', termData.sgd, 'data-field="sgd"', false) +
+                    renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
+                    '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+                  '</div>' +
+                  '<div class="sub-block">' +
+                    '<span class="sub-block-title">Lab Term Exams (65% &mdash; Written &amp; Moving)</span>' +
+                    renderScoreRow('Written Lab', termData.writtenLab, 'data-field="writtenLab"', false) +
+                    renderScoreRow('Moving Lab', termData.movingLab, 'data-field="movingLab"', false) +
+                    '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
+              '</div>';
+          } else if (sub.type === 'standard_lab') {
+            const labPctLabel = Math.round(sub.labWeight * 100) + '% of Term';
+            let labFormHtml = '';
+            if (termData.labSplit) {
+              labFormHtml =
                 '<div class="sub-block">' +
                   '<div class="sub-block-head">' +
-                    '<span class="sub-block-title">Lab Quizzes (1/3 of Lab Formative)</span>' +
-                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labQuizzes" style="padding:4px 10px;">+ Add Quiz</button>' +
+                    '<span class="sub-block-title">Short Quizzes &amp; Class Activities (35% of 35%)</span>' +
+                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labQuizzes" style="padding:4px 10px;">+ Add Item</button>' +
                   '</div>' +
                   termData.labQuizzes.map(function (v, i) {
-                    return renderScoreRow('Lab Quiz ' + (i + 1), v, 'data-arr="labQuizzes" data-idx="' + i + '"', termData.labQuizzes.length > 1);
+                    return renderScoreRow('Lab Quiz/Act ' + (i + 1), v, 'data-arr="labQuizzes" data-idx="' + i + '"', termData.labQuizzes.length > 1);
                   }).join('') +
-                  '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">' + gpShort + ' &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
-                  renderScoreRow(gpInputLabel, termData.cpc, 'data-field="cpc"', false) +
-                  renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
-                  '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">Lab Term Exams (65% &mdash; Practical &amp; Written)</span>' +
-                  renderScoreRow('Practical Exam', termData.pe, 'data-field="pe"', false) +
-                  renderScoreRow('Written Exam', termData.we, 'data-field="we"', false) +
-                  '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-              '</div>' +
-              '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
-            '</div>';
-        } else if (sub.type === 'micropara') {
-          labCardHtml =
-            '<div class="comp-card">' +
-              '<div style="display:flex;flex-direction:column;gap:16px;">' +
-                '<div class="comp-header">' +
-                  '<div>' +
-                    '<h3>Laboratory Component (40% of Term)</h3>' +
-                    '<p>35% Lab Formative (Lab Evals Avg + SGD + Lab Manual) / 3 &bull; 65% (Written + Moving) / 2</p>' +
-                  '</div>' +
                 '</div>' +
                 '<div class="sub-block">' +
                   '<div class="sub-block-head">' +
-                    '<span class="sub-block-title">Lab Evals (1/3 of Lab Formative)</span>' +
+                    '<span class="sub-block-title">Lab Long Exams (65% of 35%)</span>' +
+                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
+                  '</div>' +
+                  termData.labLongExams.map(function (v, i) {
+                    return renderScoreRow('Lab Long ' + (i + 1), v, 'data-arr="labLongExams" data-idx="' + i + '"', termData.labLongExams.length > 1);
+                  }).join('') +
+                  '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+                '</div>';
+            } else {
+              labFormHtml =
+                '<div class="sub-block">' +
+                  '<div class="sub-block-head">' +
+                    '<span class="sub-block-title">Lab / Practical Formative Assessments (35%)</span>' +
                     '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labEvals" style="padding:4px 10px;">+ Add Eval</button>' +
                   '</div>' +
                   termData.labEvals.map(function (v, i) {
                     return renderScoreRow('Lab Eval ' + (i + 1), v, 'data-arr="labEvals" data-idx="' + i + '"', termData.labEvals.length > 1);
                   }).join('') +
-                  '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">SGD &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
-                  renderScoreRow('SGD Score', termData.sgd, 'data-field="sgd"', false) +
-                  renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
                   '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+                '</div>';
+            }
+
+            labCardHtml =
+              '<div class="comp-card">' +
+                '<div style="display:flex;flex-direction:column;gap:16px;">' +
+                  '<div class="comp-header">' +
+                    '<div>' +
+                      '<h3>Laboratory / Practical Component (' + labPctLabel + ')</h3>' +
+                      '<p>35% Lab Formative + 65% Lab/Practical Term Exam' + sub.labExamNote + '</p>' +
+                    '</div>' +
+                    '<label class="switch-label" style="font-size:11.5px;font-weight:600;color:#475569;">' +
+                      '<span class="switch switch-sm"><input type="checkbox" id="toggle-lab-split" ' + (termData.labSplit ? 'checked' : '') + ' /><span class="switch-slider"></span></span>' +
+                      'Split Quizzes/Activities &amp; Long' +
+                    '</label>' +
+                  '</div>' +
+                  labFormHtml +
+                  '<div class="sub-block">' +
+                    '<span class="sub-block-title">Lab / Practical Term Exam (65%)' + sub.labExamNote + '</span>' +
+                    renderScoreRow('Lab Exam', termData.labExam, 'data-field="labExam"', false) +
+                    '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
+                  '</div>' +
                 '</div>' +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">Lab Term Exams (65% &mdash; Written &amp; Moving)</span>' +
-                  renderScoreRow('Written Lab', termData.writtenLab, 'data-field="writtenLab"', false) +
-                  renderScoreRow('Moving Lab', termData.movingLab, 'data-field="movingLab"', false) +
-                  '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-              '</div>' +
-              '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
-            '</div>';
-        } else if (sub.type === 'standard_lab') {
-          let labFormHtml = '';
-          if (termData.labSplit) {
-            labFormHtml =
-              '<div class="sub-block">' +
-                '<div class="sub-block-head">' +
-                  '<span class="sub-block-title">Quizzes / Lab Manuals / TBL (35% of 35%)</span>' +
-                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labQuizzes" style="padding:4px 10px;">+ Add Item</button>' +
-                '</div>' +
-                termData.labQuizzes.map(function (v, i) {
-                  return renderScoreRow('Lab Quiz ' + (i + 1), v, 'data-arr="labQuizzes" data-idx="' + i + '"', termData.labQuizzes.length > 1);
-                }).join('') +
-              '</div>' +
-              '<div class="sub-block">' +
-                '<div class="sub-block-head">' +
-                  '<span class="sub-block-title">Lab Long Exams (65% of 35%)</span>' +
-                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labLongExams" style="padding:4px 10px;">+ Add Long Exam</button>' +
-                '</div>' +
-                termData.labLongExams.map(function (v, i) {
-                  return renderScoreRow('Lab Long ' + (i + 1), v, 'data-arr="labLongExams" data-idx="' + i + '"', termData.labLongExams.length > 1);
-                }).join('') +
-                '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
-              '</div>';
-          } else {
-            labFormHtml =
-              '<div class="sub-block">' +
-                '<div class="sub-block-head">' +
-                  '<span class="sub-block-title">Lab Formative Assessments (35%)</span>' +
-                  '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="labEvals" style="padding:4px 10px;">+ Add Eval</button>' +
-                '</div>' +
-                termData.labEvals.map(function (v, i) {
-                  return renderScoreRow('Lab Eval ' + (i + 1), v, 'data-arr="labEvals" data-idx="' + i + '"', termData.labEvals.length > 1);
-                }).join('') +
-                '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
+                '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
               '</div>';
           }
 
-          labCardHtml =
-            '<div class="comp-card">' +
-              '<div style="display:flex;flex-direction:column;gap:16px;">' +
-                '<div class="comp-header">' +
-                  '<div>' +
-                    '<h3>Laboratory Component (35% of Term)</h3>' +
-                    '<p>35% Lab Formative + 65% Lab/Practical Term Exam (incl. research output)</p>' +
-                  '</div>' +
-                  '<label class="split-toggle"><input type="checkbox" id="toggle-lab-split" ' + (termData.labSplit ? 'checked' : '') + ' /> Split Quizzes / Long Exams</label>' +
-                '</div>' +
-                labFormHtml +
-                '<div class="sub-block">' +
-                  '<span class="sub-block-title">Lab / Practical Term Exam (65%)</span>' +
-                  renderScoreRow('Lab Exam', termData.labExam, 'data-field="labExam"', false) +
-                  '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-              '</div>' +
-              '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
-            '</div>';
-        } else if (sub.type === 'asm2') {
-          labCardHtml =
-            '<div class="comp-card">' +
-              '<div style="display:flex;flex-direction:column;gap:16px;">' +
-                '<div class="comp-header">' +
-                  '<div>' +
-                    '<h3>Laboratory Component (40% of Term)</h3>' +
-                    '<p>100% Return Demonstrations &amp; Oral Exams</p>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="sub-block">' +
-                  '<div class="sub-block-head">' +
-                    '<span class="sub-block-title">Return Demos / Oral Exams (100% of Lab)</span>' +
-                    '<button type="button" class="btn btn-teal add-row-btn" data-add-arr="retDemos" style="padding:4px 10px;">+ Add Demo</button>' +
-                  '</div>' +
-                  termData.retDemos.map(function (v, i) {
-                    return renderScoreRow('Return Demo ' + (i + 1), v, 'data-arr="retDemos" data-idx="' + i + '"', termData.retDemos.length > 1);
-                  }).join('') +
-                  '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
-                '</div>' +
-              '</div>' +
-              '<div id="lab-summary-footer" class="comp-summary-footer lab tabular"></div>' +
-            '</div>';
+          grid.innerHTML = lecCardHtml + labCardHtml;
         }
 
-        grid.innerHTML = lecCardHtml + labCardHtml;
-
+        // Semester Final Exam & Direct Semester Toggle
         const finalInput = document.getElementById('calc-final-exam');
         finalInput.value = semData.finalExam || '';
-        document.getElementById('calc-final-badge').innerHTML = renderScoreBadge(semData.finalExam);
+        document.getElementById('calc-final-badge').innerHTML = renderScoreBadge(semData.finalExam, 1);
+
+        const directSemToggle = document.getElementById('toggle-direct-sem');
+        directSemToggle.checked = Boolean(semData.useDirect);
+        const directSemWrap = document.getElementById('direct-sem-input-wrap');
+        directSemWrap.classList.toggle('hidden', !semData.useDirect);
+        document.getElementById('input-direct-sem').value = semData.directGrade || '';
+        document.getElementById('badge-direct-sem').innerHTML = renderScoreBadge(semData.directGrade, 2);
 
         updateCalculatorLiveMetrics();
       }
 
-      // Updates all contribution footers, equation bar, and mini table IN-PLACE (no input destruction)
+      // Updates all contribution footers, equation bar, and mini table IN-PLACE
       function updateCalculatorLiveMetrics() {
         const sub = getSubjectById(calcSubjectId);
         const semData = appData[sub.id][calcSem];
@@ -2132,92 +2504,93 @@
         const subRes = gwa.results[sub.id];
         const semRes = subRes[calcSem];
 
-        // 1. Lecture Sub-Footers
-        const lecFormEl = document.getElementById('lec-formative-footer');
-        if (lecFormEl) {
-          const lecLabel = d.lecSplit
-            ? 'Formative Avg (Q:' + fmt1(d.lecQuizAvg) + ' / L:' + fmt1(d.lecLongAvg) + ')'
-            : 'Lecture Evals Avg';
-          lecFormEl.innerHTML =
-            '<span>' + lecLabel + ': <strong>' + fmt1(d.lecFormAvg) + '</strong></span>' +
-            '<span>Contributes <span class="hl-indigo">' + (d.lecFormToLec !== null ? d.lecFormToLec.toFixed(2) : '--') + ' / 35%</span> to Lec (<span class="hl-indigo">' + fmt2(d.lecFormToTerm) + '</span> to Term)</span>';
-        }
-
-        const lecExamEl = document.getElementById('lec-exam-footer');
-        if (lecExamEl) {
-          lecExamEl.innerHTML =
-            '<span>Term Exam Score: <strong>' + fmt1(d.lecExamVal) + '</strong></span>' +
-            '<span>Contributes <span class="hl-indigo">' + (d.lecExamToLec !== null ? d.lecExamToLec.toFixed(2) : '--') + ' / 65%</span> to Lec (<span class="hl-indigo">' + fmt2(d.lecExamToTerm) + '</span> to Term)</span>';
-        }
-
-        const lecSumEl = document.getElementById('lec-summary-footer');
-        if (lecSumEl) {
-          const lecPct = Math.round(sub.lecWeight * 100);
-          const lecGradeCls = d.lecGrade === null ? 'text-muted' : (d.lecGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
-          lecSumEl.innerHTML =
-            '<div>' +
-              '<div class="comp-summary-label">Lecture Grade</div>' +
-              '<div class="comp-summary-val ' + lecGradeCls + '">' + fmt2(d.lecGrade) + '</div>' +
-            '</div>' +
-            '<div style="text-align:right;">' +
-              '<div class="comp-summary-label">Contributes to Term Grade (' + lecPct + '%)</div>' +
-              '<div class="comp-summary-contrib" style="color:var(--indigo);">' + (d.lecToTerm !== null ? d.lecToTerm.toFixed(2) : '--') + ' / ' + lecPct + '%</div>' +
-            '</div>';
-        }
-
-        // 2. Laboratory Sub-Footers
-        const labEvalsEl = document.getElementById('lab-evals-footer');
-        if (labEvalsEl) {
-          const evTitle = sub.type === 'genpath' ? 'Lab Quizzes Avg' : 'Lab Evals Avg';
-          labEvalsEl.innerHTML =
-            '<span>' + evTitle + ': <strong>' + fmt1(d.labEvalsAvg) + '</strong></span>' +
-            '<span>1/3 of Lab Formative</span>';
-        }
-
-        const labFormEl = document.getElementById('lab-formative-footer');
-        if (labFormEl) {
-          if (sub.type === 'asm2') {
-            labFormEl.innerHTML =
-              '<span>Return Demos Avg: <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
-              '<span>Contributes <span class="hl-teal">' + fmt2(d.labToTerm) + '</span> to Term</span>';
-          } else if (sub.type === 'genpath' || sub.type === 'micropara') {
-            const countTag = d.labFormCount > 0 ? ' [' + d.labFormCount + '/3 entered]' : '';
-            const formTitle = sub.type === 'genpath'
-              ? 'Lab Formative Avg (35%)' + countTag
-              : 'Lab Formative Avg (Evals + SGD + Manual)/3' + countTag;
-            labFormEl.innerHTML =
-              '<span>' + formTitle + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
-              '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
-          } else {
-            const formTitle = d.labSplit
-              ? 'Lab Formative Avg (Q:' + fmt1(d.labQuizAvg) + ' / L:' + fmt1(d.labLongAvg) + ')'
-              : 'Lab Formative Avg';
-            labFormEl.innerHTML =
-              '<span>' + formTitle + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
-              '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
+        if (!termData.useDirect) {
+          // 1. Lecture Sub-Footers
+          const lecFormEl = document.getElementById('lec-formative-footer');
+          if (lecFormEl) {
+            const lecLabel = d.lecSplit
+              ? 'Formative Avg (Q:' + fmt1(d.lecQuizAvg) + ' / L:' + fmt1(d.lecLongAvg) + ')'
+              : 'Evals Avg';
+            lecFormEl.innerHTML =
+              '<span>' + lecLabel + ': <strong>' + fmt1(d.lecFormAvg) + '</strong></span>' +
+              '<span>Contributes <span class="hl-indigo">' + (d.lecFormToLec !== null ? d.lecFormToLec.toFixed(2) : '--') + ' / 35%</span> to Lec (<span class="hl-indigo">' + fmt2(d.lecFormToTerm) + '</span> to Term)</span>';
           }
-        }
 
-        const labExamEl = document.getElementById('lab-exam-footer');
-        if (labExamEl) {
-          labExamEl.innerHTML =
-            '<span>Lab Exams Avg (65%): <strong>' + fmt1(d.labExamAvg) + '</strong></span>' +
-            '<span>Contributes <span class="hl-teal">' + (d.labExamToLab !== null ? d.labExamToLab.toFixed(2) : '--') + ' / 65%</span> to Lab (<span class="hl-teal">' + fmt2(d.labExamToTerm) + '</span> to Term)</span>';
-        }
+          const lecExamEl = document.getElementById('lec-exam-footer');
+          if (lecExamEl) {
+            lecExamEl.innerHTML =
+              '<span>Exam Score: <strong>' + fmt1(d.lecExamVal) + '</strong></span>' +
+              '<span>Contributes <span class="hl-indigo">' + (d.lecExamToLec !== null ? d.lecExamToLec.toFixed(2) : '--') + ' / 65%</span> to Lec (<span class="hl-indigo">' + fmt2(d.lecExamToTerm) + '</span> to Term)</span>';
+          }
 
-        const labSumEl = document.getElementById('lab-summary-footer');
-        if (labSumEl) {
-          const labPct = Math.round(sub.labWeight * 100);
-          const labGradeCls = d.labGrade === null ? 'text-muted' : (d.labGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
-          labSumEl.innerHTML =
-            '<div>' +
-              '<div class="comp-summary-label">Laboratory Grade</div>' +
-              '<div class="comp-summary-val ' + labGradeCls + '">' + fmt2(d.labGrade) + '</div>' +
-            '</div>' +
-            '<div style="text-align:right;">' +
-              '<div class="comp-summary-label">Contributes to Term Grade (' + labPct + '%)</div>' +
-              '<div class="comp-summary-contrib" style="color:var(--teal);">' + (d.labToTerm !== null ? d.labToTerm.toFixed(2) : '--') + ' / ' + labPct + '%</div>' +
-            '</div>';
+          const lecSumEl = document.getElementById('lec-summary-footer');
+          if (lecSumEl) {
+            const lecPct = Math.round(sub.lecWeight * 100);
+            const lecGradeCls = d.lecGrade === null ? 'text-muted' : (d.lecGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            lecSumEl.innerHTML =
+              '<div>' +
+                '<div class="comp-summary-label">Lecture Grade</div>' +
+                '<div class="comp-summary-val ' + lecGradeCls + '">' + fmt2(d.lecGrade) + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;">' +
+                '<div class="comp-summary-label">Contributes to Term Grade (' + lecPct + '%)</div>' +
+                '<div class="comp-summary-contrib" style="color:var(--indigo);">' + (d.lecToTerm !== null ? d.lecToTerm.toFixed(2) : '--') + ' / ' + lecPct + '%</div>' +
+              '</div>';
+          }
+
+          // 2. Laboratory Sub-Footers
+          const labEvalsEl = document.getElementById('lab-evals-footer');
+          if (labEvalsEl) {
+            const evTitle = sub.type === 'genpath' ? 'Lab Quizzes Avg' : 'Lab Evals Avg';
+            labEvalsEl.innerHTML =
+              '<span>' + evTitle + ': <strong>' + fmt1(d.labEvalsAvg) + '</strong></span>' +
+              '<span>1/3 of Lab Formative</span>';
+          }
+
+          const labFormEl = document.getElementById('lab-formative-footer');
+          if (labFormEl) {
+            if (sub.type === 'genpath') {
+              const gpItem = calcTerm === 'prefinal' ? 'CPC' : 'Long Lab Quiz';
+              const countTag = d.labFormCount > 0 ? ' [' + d.labFormCount + '/3]' : '';
+              labFormEl.innerHTML =
+                '<span>Lab Formative Avg (Quizzes + ' + gpItem + ' + Manual) / 3' + countTag + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
+                '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
+            } else if (sub.type === 'micropara') {
+              const countTag = d.labFormCount > 0 ? ' [' + d.labFormCount + '/3]' : '';
+              labFormEl.innerHTML =
+                '<span>Lab Formative Avg (Evals + SGD + Manual) / 3' + countTag + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
+                '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
+            } else {
+              const formTitle = d.labSplit
+                ? 'Lab Formative Avg (Q:' + fmt1(d.labQuizAvg) + ' / L:' + fmt1(d.labLongAvg) + ')'
+                : 'Lab Formative Avg';
+              labFormEl.innerHTML =
+                '<span>' + formTitle + ': <strong>' + fmt1(d.labFormAvg) + '</strong></span>' +
+                '<span>Contributes <span class="hl-teal">' + (d.labFormToLab !== null ? d.labFormToLab.toFixed(2) : '--') + ' / 35%</span> to Lab (<span class="hl-teal">' + fmt2(d.labFormToTerm) + '</span> to Term)</span>';
+            }
+          }
+
+          const labExamEl = document.getElementById('lab-exam-footer');
+          if (labExamEl) {
+            labExamEl.innerHTML =
+              '<span>Lab Exams Avg: <strong>' + fmt1(d.labExamAvg) + '</strong></span>' +
+              '<span>Contributes <span class="hl-teal">' + (d.labExamToLab !== null ? d.labExamToLab.toFixed(2) : '--') + ' / 65%</span> to Lab (<span class="hl-teal">' + fmt2(d.labExamToTerm) + '</span> to Term)</span>';
+          }
+
+          const labSumEl = document.getElementById('lab-summary-footer');
+          if (labSumEl) {
+            const labPct = Math.round(sub.labWeight * 100);
+            const labGradeCls = d.labGrade === null ? 'text-muted' : (d.labGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+            labSumEl.innerHTML =
+              '<div>' +
+                '<div class="comp-summary-label">Laboratory Grade</div>' +
+                '<div class="comp-summary-val ' + labGradeCls + '">' + fmt2(d.labGrade) + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;">' +
+                '<div class="comp-summary-label">Contributes to Term Grade (' + labPct + '%)</div>' +
+                '<div class="comp-summary-contrib" style="color:var(--teal);">' + (d.labToTerm !== null ? d.labToTerm.toFixed(2) : '--') + ' / ' + labPct + '%</div>' +
+              '</div>';
+          }
         }
 
         // 3. Live Equation & GWA Impact Bar
@@ -2228,15 +2601,24 @@
             ? '<span class="badge badge-pass-dark" style="margin-left:8px;">PASS</span>'
             : '<span class="badge badge-fail-dark" style="margin-left:8px;">FAIL</span>');
 
-        const eqFormulaHtml = sub.labWeight === 0
-          ? '<span>Lecture (100%): <strong>' + fmt2(d.lecGrade) + '</strong></span>' +
+        let eqFormulaHtml = '';
+        if (d.isDirectUsed) {
+          eqFormulaHtml =
+            '<span>Direct Term Override:</span>' +
+            '<span class="eq-term-grade">' + fmt2(d.termGrade) + '</span>' + termStatusBadge;
+        } else if (sub.labWeight === 0) {
+          eqFormulaHtml =
+            '<span>Lecture (100%): <strong>' + fmt2(d.lecGrade) + '</strong></span>' +
             '<span>=</span>' +
-            '<span class="eq-term-grade">' + fmt2(d.termGrade) + '</span>' + termStatusBadge
-          : '<span>Lecture (' + fmt2(d.lecToTerm) + ')</span>' +
+            '<span class="eq-term-grade">' + fmt2(d.termGrade) + '</span>' + termStatusBadge;
+        } else {
+          eqFormulaHtml =
+            '<span>Lecture (' + fmt2(d.lecToTerm) + ')</span>' +
             '<span>+</span>' +
             '<span>Laboratory (' + fmt2(d.labToTerm) + ')</span>' +
             '<span>=</span>' +
             '<span class="eq-term-grade">' + fmt2(d.termGrade) + '</span>' + termStatusBadge;
+        }
 
         let deltaHtml = '';
         if (baselineGwa !== null && gwa.yearGwa !== null) {
@@ -2267,104 +2649,146 @@
         document.getElementById('mini-table-title').textContent =
           sub.name.toUpperCase() + ' — ' + (calcSem === 'sem1' ? '1ST SEMESTER' : '2ND SEMESTER') + ' BREAKDOWN';
 
-        function miniCell(val, tk) {
+        function miniCell(val, isDir, tk) {
           const cls = val === null ? 'text-muted' : (val >= PASSING_GRADE ? 'text-pass' : 'text-fail');
           const activeCls = tk === calcTerm ? ' active-term-cell' : '';
-          return '<td class="clickable-cell tabular ' + cls + activeCls + '" style="font-weight:800;text-align:center;" data-mini-term="' + tk + '">' + fmt2(val) + '</td>';
+          const dirBadge = isDir ? '<span class="badge badge-direct-mini">Direct</span>' : '';
+          return '<td class="clickable-cell tabular ' + cls + activeCls + '" style="font-weight:800;text-align:center;" data-mini-term="' + tk + '">' + fmt2(val) + dirBadge + '</td>';
         }
 
         const fCls = semRes.finalExam === null ? 'text-muted' : (semRes.finalExam >= PASSING_GRADE ? 'text-pass' : 'text-fail');
         const sCls = semRes.semGrade === null ? 'text-muted' : (semRes.semGrade >= PASSING_GRADE ? 'text-pass' : 'text-fail');
+        const sBadge = semRes.isDirectUsed
+          ? '<span class="badge badge-direct-mini">Direct</span>'
+          : (semRes.inProgress && semRes.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '');
 
         document.getElementById('mini-tbody').innerHTML =
           '<tr>' +
-            miniCell(semRes.prelim, 'prelim') +
-            miniCell(semRes.midterm, 'midterm') +
-            miniCell(semRes.prefinal, 'prefinal') +
+            miniCell(semRes.prelim, semRes.prelimDirect, 'prelim') +
+            miniCell(semRes.midterm, semRes.midtermDirect, 'midterm') +
+            miniCell(semRes.prefinal, semRes.prefinalDirect, 'prefinal') +
             '<td class="tabular ' + fCls + '" style="font-weight:700;">' + fmt1(semRes.finalExam) + '</td>' +
-            '<td class="tabular ' + sCls + '" style="font-weight:800;">' + fmt2(semRes.semGrade) + (semRes.inProgress && semRes.semGrade !== null ? '<span class="badge badge-prog">In Prog</span>' : '') + '</td>' +
+            '<td class="tabular ' + sCls + '" style="font-weight:800;">' + fmt2(semRes.semGrade) + sBadge + '</td>' +
           '</tr>';
       }
 
       // =========================================================================
-      // 8. VIEW 3: WHAT-IF SIMULATOR
+      // 8. VIEW 3: WHAT-IF & TARGET SIMULATOR
       // =========================================================================
-      function syncSimSemesterDropdown() {
-        const subId = document.getElementById('sim-subject').value;
-        const sub = getSubjectById(subId);
+      function syncSimDropdowns() {
+        const sub = getSubjectById(document.getElementById('sim-subject').value);
         const semSel = document.getElementById('sim-sem');
         semSel.options[0].disabled = sub.sem1Hrs === 0;
         semSel.options[1].disabled = sub.sem2Hrs === 0;
         if (semSel.value === 'sem1' && sub.sem1Hrs === 0) semSel.value = 'sem2';
         if (semSel.value === 'sem2' && sub.sem2Hrs === 0) semSel.value = 'sem1';
+
+        const solveSel = document.getElementById('sim-solve-for');
+        const isYearly = sub.sem1Hrs > 0 && sub.sem2Hrs > 0;
+        solveSel.options[2].disabled = !isYearly;
+        if (!isYearly && solveSel.value === 'sem2') solveSel.value = 'final';
+      }
+
+      function renderRawEquivHtml(neededTransmuted) {
+        if (neededTransmuted <= 40 || neededTransmuted > 100) return '';
+        const rawRatio = (neededTransmuted - 40) / 60;
+        const sizes = [50, 100, 150];
+        return (
+          '<div class="raw-equiv-grid">' +
+            sizes.map(function (sz) {
+              const items = Math.ceil(rawRatio * sz);
+              return '<div class="raw-equiv-chip"><div class="chip-top">Out of ' + sz + '</div><div class="chip-val">' + items + ' / ' + sz + '</div></div>';
+            }).join('') +
+          '</div>'
+        );
+      }
+
+      function renderSolverStatusBadge(needed) {
+        if (needed <= 40) return '<span class="badge badge-pass">Already Secured</span>';
+        if (needed > 100) return '<span class="badge badge-fail">Needs &gt;100% &mdash; Check Earlier Terms</span>';
+        return '<span class="badge badge-base40">Achievable</span>';
       }
 
       function renderTargetSolver() {
-        syncSimSemesterDropdown();
+        syncSimDropdowns();
         const sub = getSubjectById(document.getElementById('sim-subject').value);
         const semKey = document.getElementById('sim-sem').value;
         const target = parseFloat(document.getElementById('sim-target').value) || 75;
         const solveFor = document.getElementById('sim-solve-for').value;
-        const semRes = computeSemester(sub, appData[sub.id][semKey]);
+        const subRes = computeSubject(sub);
+        const semRes = subRes[semKey];
         const out = document.getElementById('sim-solver-output');
 
-        const enteredTerms = [semRes.prelim, semRes.midterm, semRes.prefinal].filter(function (v) { return v !== null; });
-        const missingCount = 3 - enteredTerms.length;
-
-        function base40RawPct(transmutedGrade) {
-          return ((transmutedGrade - 40) / 60) * 100;
-        }
-
         if (solveFor === 'final') {
+          const enteredTerms = [semRes.prelim, semRes.midterm, semRes.prefinal].filter(function (v) { return v !== null; });
           if (enteredTerms.length === 0) {
-            out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">Enter at least one term grade (Prelim, Midterm, or Pre-Final) for this semester to solve for the needed Final Comprehensive Exam score.</div>';
+            out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">Enter at least one term grade (Prelim, Midterm, or Pre-Final) for this semester to solve for the required Final Exam score.</div>';
             return;
           }
           const termMean = enteredTerms.reduce(function (a, b) { return a + b; }, 0) / enteredTerms.length;
-          const neededFinal = round2((target - termMean * 0.80) / 0.20);
-          const rawPct = round1(base40RawPct(neededFinal));
-
-          let statusText = '';
-          let statusCls = '';
-          if (neededFinal <= 40) {
-            statusText = 'Target already secured even with a 0% raw score on the Final Exam.';
-            statusCls = 'text-pass';
-          } else if (neededFinal > 100) {
-            statusText = 'Target exceeds 100% on the Final Exam. Consider raising remaining term grades or adjusting the target.';
-            statusCls = 'text-fail';
-          } else {
-            statusText = 'Equivalent to ' + rawPct.toFixed(1) + '% raw score (e.g., ' + Math.ceil(rawPct) + '/100 items) under Base 40.';
-            statusCls = 'text-pass';
-          }
+          const needed = round2((target - termMean * 0.80) / 0.20);
+          const rawPct = round1(((needed - 40) / 60) * 100);
 
           out.innerHTML =
             '<div style="font-size:12px;color:var(--text-muted);">Current Term Mean (' + enteredTerms.length + '/3 terms): <strong style="color:var(--text);">' + fmt2(termMean) + '</strong></div>' +
             '<div class="solver-result-card">' +
-              '<div class="field-label">Needed Final Exam Grade (20%)</div>' +
-              '<div style="font-size:26px;font-weight:800;margin:4px 0;" class="' + (neededFinal > 100 ? 'text-fail' : 'text-pass') + '">' + neededFinal.toFixed(2) + '%</div>' +
-              '<div style="font-size:12px;font-weight:600;" class="' + statusCls + '">' + statusText + '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<span class="field-label">Required Final Exam (20%)</span>' +
+                renderSolverStatusBadge(needed) +
+              '</div>' +
+              '<div style="font-size:26px;font-weight:800;margin:6px 0 2px;" class="' + (needed > 100 ? 'text-fail' : 'text-pass') + '">' + needed.toFixed(2) + '%</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">Base 40 Raw Score Equivalent: <strong>' + (needed <= 40 ? '0.0%' : (needed > 100 ? '> 100%' : rawPct.toFixed(1) + '%')) + '</strong></div>' +
+              renderRawEquivHtml(needed) +
             '</div>';
-        } else {
-          if (missingCount === 0) {
-            out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">All 3 terms (Prelim, Midterm, Pre-Final) already have grades. Switch "Solve For" to Final Comprehensive Exam.</div>';
+        } else if (solveFor === 'prefinal') {
+          if (semRes.prelim === null && semRes.midterm === null) {
+            out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">Enter at least Prelim or Midterm for this semester to solve for the required Pre-Final grade.</div>';
             return;
           }
           const assumedFinal = semRes.finalExam !== null ? semRes.finalExam : target;
           const neededTermMean = (target - assumedFinal * 0.20) / 0.80;
-          const currentSum = enteredTerms.reduce(function (a, b) { return a + b; }, 0);
-          const neededPerMissing = round2((neededTermMean * 3 - currentSum) / missingCount);
-          const rawPct = round1(base40RawPct(neededPerMissing));
-
+          const pre = semRes.prelim !== null ? semRes.prelim : neededTermMean;
+          const mid = semRes.midterm !== null ? semRes.midterm : neededTermMean;
+          const needed = round2(neededTermMean * 3 - pre - mid);
+          const rawPct = round1(((needed - 40) / 60) * 100);
           const note = semRes.finalExam !== null
             ? 'Using your entered Final Exam (' + fmt1(semRes.finalExam) + ').'
             : 'Assuming you also score ' + target.toFixed(1) + '% on the Final Exam.';
 
           out.innerHTML =
-            '<div style="font-size:12px;color:var(--text-muted);">' + note + ' Remaining terms: <strong style="color:var(--text);">' + missingCount + '</strong></div>' +
+            '<div style="font-size:12px;color:var(--text-muted);">' + note + '</div>' +
             '<div class="solver-result-card">' +
-              '<div class="field-label">Needed Average on Remaining Term(s)</div>' +
-              '<div style="font-size:26px;font-weight:800;margin:4px 0;" class="' + (neededPerMissing > 100 ? 'text-fail' : 'text-pass') + '">' + neededPerMissing.toFixed(2) + '%</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">Base 40 raw equivalent: <strong>' + (neededPerMissing <= 40 ? '0.0%' : (neededPerMissing > 100 ? '> 100%' : rawPct.toFixed(1) + '%')) + '</strong></div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<span class="field-label">Required Pre-Final Grade</span>' +
+                renderSolverStatusBadge(needed) +
+              '</div>' +
+              '<div style="font-size:26px;font-weight:800;margin:6px 0 2px;" class="' + (needed > 100 ? 'text-fail' : 'text-pass') + '">' + needed.toFixed(2) + '%</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">Base 40 Raw Score Equivalent: <strong>' + (needed <= 40 ? '0.0%' : (needed > 100 ? '> 100%' : rawPct.toFixed(1) + '%')) + '</strong></div>' +
+              renderRawEquivHtml(needed) +
+            '</div>';
+        } else {
+          // Required 2nd Semester for Yearly Course Grade
+          if (subRes.sem1.semGrade === null) {
+            out.innerHTML = '<div class="solver-result-card" style="font-size:13px;color:var(--text-muted);">Enter your 1st Semester grades for ' + sub.name + ' first to solve for the required 2nd Semester grade.</div>';
+            return;
+          }
+          const s1 = subRes.sem1.semGrade;
+          const isMicro = sub.id === 'micro_para';
+          const needed = isMicro
+            ? round2((target - s1 * 0.60) / 0.40)
+            : round2(target * 2 - s1);
+          const rawPct = round1(((needed - 40) / 60) * 100);
+
+          out.innerHTML =
+            '<div style="font-size:12px;color:var(--text-muted);">1st Sem Grade: <strong style="color:var(--text);">' + fmt2(s1) + '</strong> (' + (isMicro ? '60% 1st Sem / 40% 2nd Sem' : '50/50 Yearly Split') + ')</div>' +
+            '<div class="solver-result-card">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<span class="field-label">Required 2nd Semester Grade</span>' +
+                renderSolverStatusBadge(needed) +
+              '</div>' +
+              '<div style="font-size:26px;font-weight:800;margin:6px 0 2px;" class="' + (needed > 100 ? 'text-fail' : 'text-pass') + '">' + needed.toFixed(2) + '%</div>' +
+              '<div style="font-size:12px;color:var(--text-muted);">Base 40 Raw Score Equivalent: <strong>' + (needed <= 40 ? '0.0%' : (needed > 100 ? '> 100%' : rawPct.toFixed(1) + '%')) + '</strong></div>' +
+              renderRawEquivHtml(needed) +
             '</div>';
         }
       }
@@ -2477,10 +2901,11 @@
         sample.pharma.sem1.prelim.labEvals = ['18/20', '90'];
         sample.pharma.sem1.prelim.labExam = '40/50';
 
-        // ASM 2 (Prelim 1st Sem)
+        // ASM 2 (Prelim 1st Sem - Standard 60/40 Lec/Lab)
         sample.asm2.sem1.prelim.lecEvals = ['19/20', '17/20'];
         sample.asm2.sem1.prelim.lecExam = '82/100';
-        sample.asm2.sem1.prelim.retDemos = ['94', '91'];
+        sample.asm2.sem1.prelim.labEvals = ['92', '90'];
+        sample.asm2.sem1.prelim.labExam = '44/50';
 
         // Clinical Pathology (Prelim 1st Sem)
         sample.clin_path.sem1.prelim.lecEvals = ['16/20', '17/20'];
@@ -2526,6 +2951,11 @@
         tab.addEventListener('click', function () {
           switchView(tab.getAttribute('data-view'));
         });
+      });
+
+      // Dismiss Score Guide
+      document.getElementById('btn-dismiss-guide').addEventListener('click', function () {
+        document.getElementById('score-guide-banner').classList.add('hidden');
       });
 
       // Utility Buttons
@@ -2591,7 +3021,7 @@
         showToast('All saved grades cleared.');
       });
 
-      // Dashboard Table Mode & Cell Jumps
+      // Dashboard Table Mode & Quick Entry Toggle
       document.querySelectorAll('[data-table-mode]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           tableMode = btn.getAttribute('data-table-mode');
@@ -2602,7 +3032,16 @@
         });
       });
 
-      document.getElementById('master-tbody').addEventListener('click', function (e) {
+      document.getElementById('toggle-quick-entry').addEventListener('change', function (e) {
+        quickEntryMode = e.target.checked;
+        renderDashboard();
+      });
+
+      // Dashboard Table Delegated Events (Jump & Quick Entry Typing)
+      const masterTbody = document.getElementById('master-tbody');
+
+      masterTbody.addEventListener('click', function (e) {
+        if (e.target.tagName === 'INPUT') return;
         const cell = e.target.closest('[data-jump-sub]');
         if (!cell) return;
         calcSubjectId = cell.getAttribute('data-jump-sub');
@@ -2611,7 +3050,35 @@
         switchView('calculator');
       });
 
-      // Calculator Selectors
+      masterTbody.addEventListener('input', function (e) {
+        const inp = e.target;
+        if (!inp.classList.contains('quick-input')) return;
+        const type = inp.getAttribute('data-qe-type');
+        const subId = inp.getAttribute('data-qe-sub');
+        const semKey = inp.getAttribute('data-qe-sem');
+        const val = inp.value;
+        const hasVal = val.trim().length > 0;
+
+        if (type === 'term') {
+          const tk = inp.getAttribute('data-qe-term');
+          const td = appData[subId][semKey][tk];
+          td.directGrade = val;
+          td.useDirect = hasVal;
+          inp.classList.toggle('is-direct', hasVal);
+        } else if (type === 'final') {
+          appData[subId][semKey].finalExam = val;
+        } else if (type === 'sem') {
+          const sd = appData[subId][semKey];
+          sd.directGrade = val;
+          sd.useDirect = hasVal;
+          inp.classList.toggle('is-direct', hasVal);
+        }
+
+        saveData();
+        updateMasterQuickRowInPlace(subId);
+      });
+
+      // Calculator Selectors & Direct Toggles
       document.getElementById('calc-subject').addEventListener('change', function (e) {
         calcSubjectId = e.target.value;
         baselineGwa = computeAllGWA().yearGwa;
@@ -2635,6 +3102,32 @@
         });
       });
 
+      document.getElementById('toggle-direct-term').addEventListener('change', function (e) {
+        appData[calcSubjectId][calcSem][calcTerm].useDirect = e.target.checked;
+        saveData();
+        renderCalculatorStructure();
+      });
+
+      document.getElementById('input-direct-term').addEventListener('input', function (e) {
+        appData[calcSubjectId][calcSem][calcTerm].directGrade = e.target.value;
+        document.getElementById('badge-direct-term').innerHTML = renderScoreBadge(e.target.value, 2);
+        saveData();
+        updateCalculatorLiveMetrics();
+      });
+
+      document.getElementById('toggle-direct-sem').addEventListener('change', function (e) {
+        appData[calcSubjectId][calcSem].useDirect = e.target.checked;
+        saveData();
+        renderCalculatorStructure();
+      });
+
+      document.getElementById('input-direct-sem').addEventListener('input', function (e) {
+        appData[calcSubjectId][calcSem].directGrade = e.target.value;
+        document.getElementById('badge-direct-sem').innerHTML = renderScoreBadge(e.target.value, 2);
+        saveData();
+        updateCalculatorLiveMetrics();
+      });
+
       // Calculator Inputs (Delegated, In-Place Updates!)
       const calcGrid = document.getElementById('calc-inputs-grid');
 
@@ -2656,7 +3149,7 @@
 
         const badgeSlot = target.nextElementSibling;
         if (badgeSlot && badgeSlot.classList.contains('score-badge-slot')) {
-          badgeSlot.innerHTML = renderScoreBadge(target.value);
+          badgeSlot.innerHTML = renderScoreBadge(target.value, 1);
         }
 
         saveData();
@@ -2705,7 +3198,7 @@
       document.getElementById('calc-final-exam').addEventListener('input', function (e) {
         const semData = appData[calcSubjectId][calcSem];
         semData.finalExam = e.target.value;
-        document.getElementById('calc-final-badge').innerHTML = renderScoreBadge(e.target.value);
+        document.getElementById('calc-final-badge').innerHTML = renderScoreBadge(e.target.value, 1);
         saveData();
         updateCalculatorLiveMetrics();
       });
