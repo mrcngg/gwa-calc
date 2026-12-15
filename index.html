@@ -37,7 +37,16 @@
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
@@ -61,6 +70,7 @@
       top: 0;
       z-index: 40;
       box-shadow: var(--shadow-sm);
+      width: 100%;
     }
 
     .container {
@@ -68,6 +78,7 @@
       max-width: 1200px;
       margin: 0 auto;
       padding: 0 16px;
+      min-width: 0;
     }
 
     .header-top {
@@ -77,12 +88,18 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 0;
+      min-width: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
+    }
+
+    .brand > div {
+      min-width: 0;
     }
 
     .brand-icon {
@@ -118,6 +135,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
     .btn {
@@ -134,6 +152,7 @@
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       font-family: inherit;
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .btn-indigo { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
@@ -158,6 +177,11 @@
       gap: 10px;
       cursor: pointer;
       user-select: none;
+      min-width: 0;
+    }
+
+    .switch-label > div {
+      min-width: 0;
     }
 
     .switch {
@@ -229,11 +253,12 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       background: var(--surface-soft);
       padding: 4px;
       border-radius: 14px;
+      min-width: 0;
     }
 
     .nav-tab {
@@ -247,6 +272,9 @@
       cursor: pointer;
       transition: all 0.15s ease;
       font-family: inherit;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .nav-tab:hover { color: var(--text); }
@@ -260,12 +288,14 @@
     main {
       flex: 1;
       padding: 24px 0 36px;
+      width: 100%;
     }
 
     .section-stack {
       display: flex;
       flex-direction: column;
       gap: 20px;
+      min-width: 0;
     }
 
     /* Cards */
@@ -274,6 +304,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .card-pad { padding: 20px; }
@@ -281,8 +313,9 @@
     /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 16px;
+      min-width: 0;
     }
 
     .kpi-card {
@@ -295,6 +328,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
     }
 
     .kpi-card.primary {
@@ -308,6 +342,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
     }
 
     .kpi-label {
@@ -331,7 +366,9 @@
     .kpi-val-row {
       display: flex;
       align-items: baseline;
+      flex-wrap: wrap;
       gap: 10px;
+      min-width: 0;
     }
 
     .kpi-val {
@@ -352,6 +389,11 @@
       font-size: 12.5px;
       color: #78350f;
       line-height: 1.5;
+      min-width: 0;
+    }
+
+    .accuracy-callout > div:last-child {
+      min-width: 0;
     }
 
     .accuracy-icon {
@@ -379,6 +421,7 @@
       font-weight: 700;
       letter-spacing: 0.03em;
       white-space: nowrap;
+      max-width: 100%;
     }
 
     .badge-pass { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
@@ -405,8 +448,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
     }
 
+    .table-header-bar > div { min-width: 0; }
     .table-header-bar h2 { font-size: 16px; font-weight: 700; }
     .table-header-bar p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
@@ -419,6 +464,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
     }
 
     .pill-group {
@@ -428,6 +474,7 @@
       padding: 4px;
       border-radius: 12px;
       gap: 4px;
+      max-width: 100%;
     }
 
     .pill-btn {
@@ -440,18 +487,23 @@
       border-radius: 8px;
       cursor: pointer;
       font-family: inherit;
+      white-space: nowrap;
     }
 
     .pill-btn:hover { color: var(--text); }
     .pill-btn.active { background: var(--surface); color: var(--teal); box-shadow: var(--shadow-sm); }
     .pill-btn:disabled { color: #cbd5e1; cursor: not-allowed; }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 740px;
       font-size: 13px;
     }
 
@@ -485,9 +537,9 @@
     .sub-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
 
     .quick-input {
-      width: 82px;
+      width: 78px;
       padding: 6px 8px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       text-align: center;
       border-radius: 8px;
@@ -521,12 +573,18 @@
       gap: 12px;
       font-size: 12px;
       color: #134e4a;
+      min-width: 0;
     }
 
     .info-banner-main {
       display: flex;
       align-items: flex-start;
       gap: 12px;
+      min-width: 0;
+    }
+
+    .info-banner-main > div:last-child {
+      min-width: 0;
     }
 
     .info-icon {
@@ -560,10 +618,20 @@
       justify-content: space-between;
       gap: 14px;
       padding: 16px 20px;
+      min-width: 0;
     }
 
-    .control-field { display: flex; flex-direction: column; gap: 6px; }
-    .control-field.grow { flex: 1; min-width: 220px; }
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .control-field.grow {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
 
     .field-label {
       font-size: 11px;
@@ -583,19 +651,19 @@
       border-radius: 10px;
       padding: 9px 12px;
       outline: none;
+      max-width: 100%;
+      min-width: 0;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    select {
+      width: 100%;
     }
 
     select:focus, input[type="text"]:focus, input[type="number"]:focus {
       background: #fff;
       border-color: var(--teal);
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-    }
-
-    @media (max-width: 768px) {
-      input, select {
-        font-size: 16px !important;
-      }
     }
 
     .direct-mode-strip {
@@ -608,18 +676,22 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
+      min-width: 0;
     }
 
     .formula-pill {
       display: inline-flex;
       align-items: center;
       padding: 6px 12px;
-      border-radius: 999px;
+      border-radius: 10px;
       background: var(--indigo-soft);
       color: var(--indigo);
       border: 1px solid var(--indigo-border);
       font-size: 12px;
       font-weight: 600;
+      line-height: 1.4;
+      max-width: 100%;
+      word-break: break-word;
     }
 
     /* Two-column Calculator Grid */
@@ -627,15 +699,12 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
+      min-width: 0;
     }
 
     .calc-grid.single-col {
       grid-template-columns: minmax(0, 680px);
       justify-content: center;
-    }
-
-    @media (max-width: 900px) {
-      .calc-grid, .calc-grid.single-col { grid-template-columns: 1fr; }
     }
 
     .comp-card {
@@ -648,6 +717,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 16px;
+      min-width: 0;
     }
 
     .comp-header {
@@ -658,15 +728,18 @@
       gap: 10px;
       padding-bottom: 12px;
       border-bottom: 1px solid #f1f5f9;
+      min-width: 0;
     }
 
+    .comp-header > div { min-width: 0; }
     .comp-header h3 { font-size: 15px; font-weight: 700; }
-    .comp-header p { font-size: 11px; color: var(--text-muted); }
+    .comp-header p { font-size: 11.5px; color: var(--text-muted); }
 
     .sub-block {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
 
     .sub-block + .sub-block {
@@ -676,9 +749,11 @@
 
     .sub-block-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
     }
 
     .sub-block-title {
@@ -687,27 +762,41 @@
       color: #334155;
     }
 
+    /* Score Row: Desktop Horizontal Grid, Mobile Stacked Grid */
     .score-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr) auto;
+      grid-template-areas: "label input meta";
       align-items: center;
-      gap: 8px;
+      gap: 8px 10px;
+      min-width: 0;
     }
 
     .score-row-label {
+      grid-area: label;
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      width: 106px;
-      flex-shrink: 0;
+      min-width: 0;
     }
 
-    .score-row input {
-      flex: 1;
+    .score-row .score-input {
+      grid-area: input;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .score-row-meta {
+      grid-area: meta;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
       min-width: 0;
     }
 
     .score-badge-slot {
-      min-width: 118px;
+      min-width: 104px;
       text-align: right;
       flex-shrink: 0;
     }
@@ -742,6 +831,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      min-width: 0;
     }
 
     .sub-footer strong { color: var(--text); }
@@ -757,6 +847,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-top: 4px;
+      min-width: 0;
     }
 
     .comp-summary-footer.lec {
@@ -802,12 +893,14 @@
       justify-content: space-between;
       gap: 14px;
       box-shadow: var(--shadow-md);
+      min-width: 0;
     }
 
     .eq-left {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
 
     .eq-eyebrow {
@@ -842,6 +935,7 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 12px;
       padding: 10px 14px;
+      min-width: 0;
     }
 
     .eq-metric-val {
@@ -867,6 +961,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
 
     .final-exam-row {
@@ -874,18 +969,26 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .final-exam-row > div { min-width: 0; }
+
+    .inline-input-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     /* Simulator Grid */
     .sim-grid {
       display: grid;
-      grid-template-columns: 5fr 7fr;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 20px;
-    }
-
-    @media (max-width: 900px) {
-      .sim-grid { grid-template-columns: 1fr; }
+      min-width: 0;
     }
 
     .solver-box {
@@ -896,6 +999,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
 
     .solver-result-card {
@@ -903,11 +1007,12 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
+      min-width: 0;
     }
 
     .raw-equiv-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-top: 10px;
     }
@@ -918,6 +1023,7 @@
       border-radius: 8px;
       padding: 8px;
       text-align: center;
+      min-width: 0;
     }
 
     .raw-equiv-chip .chip-top { font-size: 10px; color: var(--text-muted); font-weight: 600; }
@@ -930,10 +1036,11 @@
       gap: 12px;
       padding: 12px 0;
       border-bottom: 1px solid #f1f5f9;
+      min-width: 0;
     }
 
-    .sandbox-sub { width: 185px; flex-shrink: 0; }
-    .sandbox-slider { flex: 1; min-width: 120px; accent-color: var(--teal); cursor: pointer; }
+    .sandbox-sub { width: 185px; flex-shrink: 0; min-width: 0; }
+    .sandbox-slider { flex: 1 1 120px; min-width: 100px; accent-color: var(--teal); cursor: pointer; }
     .sandbox-num { width: 78px; text-align: right; padding: 6px 8px; font-size: 13px; }
 
     /* Modal & Toast */
@@ -979,6 +1086,7 @@
       font-weight: 600;
       box-shadow: var(--shadow-md);
       z-index: 70;
+      max-width: calc(100vw - 32px);
     }
 
     /* Footer */
@@ -988,6 +1096,7 @@
       padding: 16px 0;
       font-size: 12px;
       color: var(--text-muted);
+      width: 100%;
     }
 
     .footer-disclaimer {
@@ -1011,6 +1120,63 @@
     .active-term-cell {
       background: var(--teal-soft);
       box-shadow: inset 0 0 0 1.5px var(--teal-border);
+    }
+
+    /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+    @media (max-width: 900px) {
+      .calc-grid, .calc-grid.single-col, .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 12px; }
+      .card-pad, .comp-card { padding: 16px; }
+      .controls-bar { padding: 14px 16px; }
+      .table-header-bar, .quick-entry-bar { padding: 14px 16px; }
+
+      .nav-tab {
+        font-size: 12px;
+        padding: 9px 6px;
+      }
+
+      /* Stack each score row cleanly on mobile: Label + Badge/Delete on top, full-width input below */
+      .score-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "label meta"
+          "input input";
+        gap: 6px 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed #f1f5f9;
+      }
+
+      .score-row:last-of-type {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .score-badge-slot {
+        min-width: auto;
+      }
+
+      .inline-input-group {
+        width: 100%;
+      }
+
+      .inline-input-group input {
+        flex: 1 1 140px;
+        width: 100% !important;
+      }
+
+      .eq-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .sandbox-sub {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -1152,7 +1318,7 @@
             <div>
               <strong>How to Enter Scores:</strong>
               Type a raw fraction like <code>16/20</code> (or <code>16 20</code> with a space on mobile/iOS) for automatic <strong>Base 40 transmutation</strong>
-              <code>(raw/total) &times; 60 + 40</code>, or type a plain number like <code>85.6</code> or <code>85.6%</code> for a <strong>Direct %</strong>.
+              <code>(raw/total) &times; 60 + 40</code>, or type a plain number like <code>88.0</code> or <code>88.0%</code> for a <strong>Direct %</strong>.
               Evals &amp; exams round to <strong>1 decimal place</strong>; Term, Semester, Course &amp; GWA grades round to <strong>2 decimal places</strong>.
             </div>
           </div>
@@ -1194,23 +1360,23 @@
               <div style="font-size:11.5px;color:var(--text-muted);">Only know your final term grade? Toggle this on without losing your detailed quiz inputs.</div>
             </div>
           </label>
-          <div id="calc-formula-wrap"></div>
+          <div id="calc-formula-wrap" style="min-width:0;max-width:100%;"></div>
         </div>
 
         <!-- Direct Term Grade Entry Card (shown when toggle-direct-term is ON) -->
         <div id="direct-term-card" class="card card-pad hidden">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+          <div class="final-exam-row">
             <div>
-              <div style="display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <h3 id="direct-term-title" style="font-size:15px;font-weight:700;">Direct Term Grade Entry</h3>
                 <span class="badge badge-direct">Manual Override</span>
               </div>
               <p style="font-size:12px;color:var(--text-muted);margin-top:3px;">
-                Enter your known term grade (e.g., <code>88.45</code> or <code>78/100</code>). Your detailed Lecture/Lab scores remain saved underneath.
+                Enter your known term grade (e.g., <code>88.45</code>). Your detailed Lecture/Lab scores remain saved underneath.
               </p>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <input id="input-direct-term" type="text" inputmode="decimal" placeholder="e.g. 88.45" style="width:170px;" />
+            <div class="inline-input-group">
+              <input id="input-direct-term" type="text" inputmode="decimal" placeholder="e.g. 88.45" style="width:160px;" />
               <div id="badge-direct-term" class="score-badge-slot"></div>
             </div>
           </div>
@@ -1234,8 +1400,8 @@
                 Combined with 80% of the mean of Prelim, Midterm, and Pre-Final term grades.
               </p>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <input id="calc-final-exam" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 72/100 or 83.2" style="width:180px;" />
+            <div class="inline-input-group">
+              <input id="calc-final-exam" type="text" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="e.g. 72/100 or 83.2" style="width:180px;" />
               <div id="calc-final-badge" class="score-badge-slot"></div>
             </div>
           </div>
@@ -1251,7 +1417,7 @@
                 <span style="font-size:11.5px;color:var(--text-muted);margin-left:6px;">Override the entire semester grade directly</span>
               </div>
             </label>
-            <div id="direct-sem-input-wrap" class="hidden" style="display:flex;align-items:center;gap:10px;">
+            <div id="direct-sem-input-wrap" class="inline-input-group hidden">
               <input id="input-direct-sem" type="text" inputmode="decimal" placeholder="e.g. 87.50" style="width:160px;" />
               <div id="badge-direct-sem" class="score-badge-slot"></div>
             </div>
@@ -1267,7 +1433,7 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table style="min-width:520px;">
+            <table style="min-width:500px;">
               <thead>
                 <tr>
                   <th style="text-align:center;">Prelim</th>
@@ -1300,7 +1466,7 @@
               <select id="sim-subject"></select>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
               <div class="control-field">
                 <label for="sim-sem" class="field-label">Semester</label>
                 <select id="sim-sem">
@@ -1310,7 +1476,7 @@
               </div>
               <div class="control-field">
                 <label for="sim-target" class="field-label">Target Grade (%)</label>
-                <input id="sim-target" type="number" step="0.1" min="40" max="100" value="75" />
+                <input id="sim-target" type="text" inputmode="decimal" value="75" />
               </div>
             </div>
 
@@ -1342,7 +1508,7 @@
                   Adjust projected Course Grades to test how they affect your Overall Yearly GWA.
                 </p>
               </div>
-              <button id="btn-reset-sandbox" type="button" class="btn btn-slate">Reset to Current Grades</button>
+              <button id="btn-reset-sandbox" type="button" class="btn btn-slate">Reset Sandbox</button>
             </div>
 
             <div class="kpi-card primary" style="flex-direction:row;align-items:center;flex-wrap:wrap;">
@@ -1367,7 +1533,7 @@
     </div>
   </main>
 
-  <!-- SUBTLE APP FOOTER (VISIBLE AT BOTTOM OF EVERY PAGE) -->
+  <!-- PERSISTENT APP FOOTER DISCLAIMER -->
   <footer>
     <div class="container">
       <p class="footer-disclaimer">
@@ -1410,7 +1576,7 @@
 
       const SUBJECTS = [
         {
-          id: 'gen_path', name: 'General Pathology', type: 'genpath',
+          id: 'genpath', legacyId: 'gen_path', name: 'General Pathology', type: 'genpath',
           sem1Hrs: 153, sem2Hrs: 153, totalHrs: 306, weightPct: 24.6,
           lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '81 Lec, 72 Prac', sem2Split: '81 Lec, 72 Prac',
@@ -1418,7 +1584,7 @@
           formulaText: '60% Lec / 40% Lab • Lab Formative (35%): (Lab Quizzes + Long Lab Quiz + Manual) / 3 • Lab Exams (65%): (Practical + Written) / 2'
         },
         {
-          id: 'pharma', name: 'Pharmacology', type: 'standard_lab',
+          id: 'pharma', legacyId: null, name: 'Pharmacology', type: 'standard_lab',
           sem1Hrs: 90, sem2Hrs: 90, totalHrs: 180, weightPct: 14.5,
           lecWeight: 0.65, labWeight: 0.35,
           sem1Split: '54 Lec, 36 Prac', sem2Split: '54 Lec, 36 Prac',
@@ -1426,7 +1592,7 @@
           formulaText: '65% Lec / 35% Lab • Each: 35% Formative (Simple or 35/65 Split) + 65% Term Exam (incl. research output for Lab)'
         },
         {
-          id: 'clin_path', name: 'Clinical Pathology', type: 'lec_only',
+          id: 'clinpath', legacyId: 'clin_path', name: 'Clinical Pathology', type: 'lec_only',
           sem1Hrs: 36, sem2Hrs: 36, totalHrs: 72, weightPct: 5.8,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '36 Lec', sem2Split: '36 Lec',
@@ -1434,7 +1600,7 @@
           formulaText: '100% Lecture • 35% Formative (Simple or 35/65 Split) + 65% Lecture Term Exam'
         },
         {
-          id: 'asm2', name: 'Art & Science of Med 2', type: 'standard_lab',
+          id: 'asm2', legacyId: null, name: 'Art & Science of Med 2', type: 'standard_lab',
           sem1Hrs: 72, sem2Hrs: 72, totalHrs: 144, weightPct: 11.6,
           lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '36 Lec, 36 Prac', sem2Split: '36 Lec, 36 Prac',
@@ -1442,7 +1608,7 @@
           formulaText: '60% Lec / 40% Lab • Each: 35% Formative (Simple or 35/65 Split) + 65% Term Exam'
         },
         {
-          id: 'neuro2', name: 'Neuroscience 2', type: 'lec_only',
+          id: 'neuro2', legacyId: null, name: 'Neuroscience 2', type: 'lec_only',
           sem1Hrs: 54, sem2Hrs: 54, totalHrs: 108, weightPct: 8.7,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '54 Lec', sem2Split: '54 Lec',
@@ -1450,7 +1616,7 @@
           formulaText: '100% Lecture • 35% Formative (Simple or 35/65 Split) + 65% Lecture Term Exam'
         },
         {
-          id: 'surg2', name: 'Surgery 2', type: 'lec_only',
+          id: 'surg2', legacyId: null, name: 'Surgery 2', type: 'lec_only',
           sem1Hrs: 54, sem2Hrs: 0, totalHrs: 54, weightPct: 4.3,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '54 Lec', sem2Split: '-',
@@ -1458,7 +1624,7 @@
           formulaText: '1st Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
-          id: 'micro_para', name: 'Microbiology & Parasitology', type: 'micropara',
+          id: 'micropara', legacyId: 'micro_para', name: 'Microbiology & Parasitology', type: 'micropara',
           sem1Hrs: 162, sem2Hrs: 108, totalHrs: 270, weightPct: 21.7,
           lecWeight: 0.60, labWeight: 0.40,
           sem1Split: '90 Lec, 72 Prac', sem2Split: '72 Lec, 36 Prac',
@@ -1466,7 +1632,7 @@
           formulaText: '60% Lec / 40% Lab • Lab: 35% (Lab Evals + SGD + Manual)/3 & 65% (Written + Moving)/2 • Course: 60% 1st Sem + 40% 2nd Sem'
         },
         {
-          id: 'research2', name: 'Research 2', type: 'lec_only',
+          id: 'research2', legacyId: 'res2', name: 'Research 2', type: 'lec_only',
           sem1Hrs: 36, sem2Hrs: 0, totalHrs: 36, weightPct: 2.9,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '36 Lec', sem2Split: '-',
@@ -1474,7 +1640,7 @@
           formulaText: '1st Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
-          id: 'pedia2', name: 'Pediatrics 2', type: 'lec_only',
+          id: 'pedia2', legacyId: null, name: 'Pediatrics 2', type: 'lec_only',
           sem1Hrs: 0, sem2Hrs: 36, totalHrs: 36, weightPct: 2.9,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '-', sem2Split: '36 Lec',
@@ -1482,7 +1648,7 @@
           formulaText: '2nd Sem Only • 100% Lecture • 35% Formative + 65% Lecture Term Exam'
         },
         {
-          id: 'ob2', name: 'Obstetrics 2', type: 'lec_only',
+          id: 'ob2', legacyId: null, name: 'Obstetrics 2', type: 'lec_only',
           sem1Hrs: 0, sem2Hrs: 36, totalHrs: 36, weightPct: 2.9,
           lecWeight: 1.0, labWeight: 0,
           sem1Split: '-', sem2Split: '36 Lec',
@@ -1526,6 +1692,7 @@
         const s = String(rawStr == null ? '' : rawStr).trim();
         if (!s) return { valid: false, empty: true, mode: null, value: null, error: null };
 
+        // Supports slash fraction "16/20" OR space-separated shortcut "16 20"
         if (s.includes('/') || /^\d+(\.\d+)?\s+\d+(\.\d+)?$/.test(s)) {
           const parts = s.includes('/') ? s.split('/') : s.split(/\s+/);
           if (parts.length !== 2) return { valid: false, empty: false, mode: 'fraction', value: null, error: 'Invalid fraction' };
@@ -1669,8 +1836,8 @@
         const clean = createEmptyData();
         if (!raw || typeof raw !== 'object') return clean;
         SUBJECTS.forEach(function (sub) {
-          // Support legacy "res2" key migration to "research2"
-          const rawSub = raw[sub.id] || (sub.id === 'research2' ? raw.res2 : null);
+          // Migrate legacy keys seamlessly (gen_path -> genpath, clin_path -> clinpath, micro_para -> micropara, res2 -> research2)
+          const rawSub = raw[sub.id] || (sub.legacyId ? raw[sub.legacyId] : null);
           if (!rawSub || typeof rawSub !== 'object') return;
           ['sem1', 'sem2'].forEach(function (semKey) {
             if (!clean[sub.id][semKey]) return;
@@ -1961,7 +2128,7 @@
 
         if (sub.sem1Hrs > 0 && sub.sem2Hrs > 0) {
           if (s1.semGrade !== null && s2.semGrade !== null) {
-            if (sub.id === 'micro_para') {
+            if (sub.id === 'micropara') {
               courseGrade = round2(s1.semGrade * 0.60 + s2.semGrade * 0.40);
             } else {
               courseGrade = round2((s1.semGrade + s2.semGrade) / 2);
@@ -2032,7 +2199,7 @@
       let activeView = 'dashboard';
       let tableMode = 'sem1';
       let quickEntryMode = false;
-      let calcSubjectId = 'gen_path';
+      let calcSubjectId = 'genpath';
       let calcSem = 'sem1';
       let calcTerm = 'prelim';
       let baselineGwa = null;
@@ -2160,7 +2327,7 @@
 
               const finalInputHtml = !available
                 ? '<td class="text-muted">&mdash;</td>'
-                : '<td><input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="quick-input tabular" value="' + escapeAttr(semData.finalExam) + '" placeholder="--" data-qe-type="final" data-qe-sub="' + sub.id + '" data-qe-sem="' + tableMode + '" /></td>';
+                : '<td><input type="text" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" class="quick-input tabular" value="' + escapeAttr(semData.finalExam) + '" placeholder="--" data-qe-type="final" data-qe-sub="' + sub.id + '" data-qe-sem="' + tableMode + '" /></td>';
 
               const semInputHtml = !available
                 ? '<td class="text-muted">&mdash;</td>'
@@ -2237,7 +2404,7 @@
               return '<tr>' +
                 '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (sub.sem1Hrs > 0 ? 'sem1' : 'sem2') + '" data-jump-term="prelim">' +
                   '<div class="sub-name">' + sub.name + '</div>' +
-                  '<div class="sub-meta">' + (sub.id === 'micro_para' ? '60% 1st Sem / 40% 2nd Sem' : (sub.sem1Hrs > 0 && sub.sem2Hrs > 0 ? 'Yearly (50/50)' : (sub.sem1Hrs > 0 ? '1st Sem Only' : '2nd Sem Only'))) + '</div>' +
+                  '<div class="sub-meta">' + (sub.id === 'micropara' ? '60% 1st Sem / 40% 2nd Sem' : (sub.sem1Hrs > 0 && sub.sem2Hrs > 0 ? 'Yearly (50/50)' : (sub.sem1Hrs > 0 ? '1st Sem Only' : '2nd Sem Only'))) + '</div>' +
                 '</td>' +
                 '<td class="tabular" style="font-weight:600;">' + sub.totalHrs + ' hrs</td>' +
                 '<td class="tabular" style="font-weight:600;">' + sub.weightPct.toFixed(1) + '%</td>' +
@@ -2254,7 +2421,7 @@
             return '<tr>' +
               '<td class="clickable-cell" data-jump-sub="' + sub.id + '" data-jump-sem="' + (sub.sem1Hrs > 0 ? 'sem1' : 'sem2') + '" data-jump-term="prelim">' +
                 '<div class="sub-name">' + sub.name + '</div>' +
-                '<div class="sub-meta">' + (sub.id === 'micro_para' ? '60% 1st Sem / 40% 2nd Sem' : (sub.sem1Hrs > 0 && sub.sem2Hrs > 0 ? 'Yearly (50/50)' : (sub.sem1Hrs > 0 ? '1st Sem Only' : '2nd Sem Only'))) + '</div>' +
+                '<div class="sub-meta">' + (sub.id === 'micropara' ? '60% 1st Sem / 40% 2nd Sem' : (sub.sem1Hrs > 0 && sub.sem2Hrs > 0 ? 'Yearly (50/50)' : (sub.sem1Hrs > 0 ? '1st Sem Only' : '2nd Sem Only'))) + '</div>' +
               '</td>' +
               '<td class="tabular" style="font-weight:600;">' + sub.totalHrs + ' hrs</td>' +
               '<td class="tabular" style="font-weight:600;">' + sub.weightPct.toFixed(1) + '%</td>' +
@@ -2274,9 +2441,11 @@
         return (
           '<div class="score-row">' +
             '<span class="score-row-label">' + label + '</span>' +
-            '<input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="score-input" value="' + escapeAttr(value) + '" placeholder="e.g. 16/20 or 88.0" ' + dataAttrs + ' />' +
-            '<div class="score-badge-slot">' + renderScoreBadge(value, 1) + '</div>' +
-            (removable ? '<button type="button" class="btn-remove" title="Remove row" ' + dataAttrs + '>&times;</button>' : '') +
+            '<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" class="score-input" value="' + escapeAttr(value) + '" placeholder="e.g. 16/20 or 88.0" ' + dataAttrs + ' />' +
+            '<div class="score-row-meta">' +
+              '<div class="score-badge-slot">' + renderScoreBadge(value, 1) + '</div>' +
+              (removable ? '<button type="button" class="btn-remove" title="Remove row" ' + dataAttrs + '>&times;</button>' : '') +
+            '</div>' +
           '</div>'
         );
       }
@@ -2374,7 +2543,7 @@
           const lecWeightLabel = Math.round(sub.lecWeight * 100) + '% of Term';
           const lecCardHtml =
             '<div class="comp-card">' +
-              '<div style="display:flex;flex-direction:column;gap:16px;">' +
+              '<div style="display:flex;flex-direction:column;gap:16px;min-width:0;">' +
                 '<div class="comp-header">' +
                   '<div>' +
                     '<h3>Lecture Component (' + lecWeightLabel + ')</h3>' +
@@ -2405,7 +2574,7 @@
             const gpInputLabel = isPrefinal ? 'CPC Grade' : 'Long Lab Quiz';
             labCardHtml =
               '<div class="comp-card">' +
-                '<div style="display:flex;flex-direction:column;gap:16px;">' +
+                '<div style="display:flex;flex-direction:column;gap:16px;min-width:0;">' +
                   '<div class="comp-header">' +
                     '<div>' +
                       '<h3>Laboratory Component (40% of Term)</h3>' +
@@ -2423,13 +2592,13 @@
                     '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
                   '</div>' +
                   '<div class="sub-block">' +
-                    '<span class="sub-block-title">' + gpShort + ' &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
+                    '<span class="sub-block-title">' + gpShort + ' &amp; Lab Manual (2/3 of Lab Formative)</span>' +
                     renderScoreRow(gpInputLabel, termData.cpc, 'data-field="cpc"', false) +
                     renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
                     '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
                   '</div>' +
                   '<div class="sub-block">' +
-                    '<span class="sub-block-title">Lab Term Exams (65% &mdash; Average of Practical &amp; Written)</span>' +
+                    '<span class="sub-block-title">Lab Term Exams (65% &mdash; Practical &amp; Written)</span>' +
                     renderScoreRow('Practical Exam', termData.pe, 'data-field="pe"', false) +
                     renderScoreRow('Written Exam', termData.we, 'data-field="we"', false) +
                     '<div id="lab-exam-footer" class="sub-footer tabular"></div>' +
@@ -2440,7 +2609,7 @@
           } else if (sub.type === 'micropara') {
             labCardHtml =
               '<div class="comp-card">' +
-                '<div style="display:flex;flex-direction:column;gap:16px;">' +
+                '<div style="display:flex;flex-direction:column;gap:16px;min-width:0;">' +
                   '<div class="comp-header">' +
                     '<div>' +
                       '<h3>Laboratory Component (40% of Term)</h3>' +
@@ -2458,7 +2627,7 @@
                     '<div id="lab-evals-footer" class="sub-footer tabular"></div>' +
                   '</div>' +
                   '<div class="sub-block">' +
-                    '<span class="sub-block-title">SGD &amp; Lab Manual (Lab Formative &mdash; 35%)</span>' +
+                    '<span class="sub-block-title">SGD &amp; Lab Manual (2/3 of Lab Formative)</span>' +
                     renderScoreRow('SGD Score', termData.sgd, 'data-field="sgd"', false) +
                     renderScoreRow('Lab Manual', termData.labManual, 'data-field="labManual"', false) +
                     '<div id="lab-formative-footer" class="sub-footer tabular"></div>' +
@@ -2512,7 +2681,7 @@
 
             labCardHtml =
               '<div class="comp-card">' +
-                '<div style="display:flex;flex-direction:column;gap:16px;">' +
+                '<div style="display:flex;flex-direction:column;gap:16px;min-width:0;">' +
                   '<div class="comp-header">' +
                     '<div>' +
                       '<h3>Laboratory / Practical Component (' + labPctLabel + ')</h3>' +
@@ -2771,7 +2940,8 @@
         syncSimDropdowns();
         const sub = getSubjectById(document.getElementById('sim-subject').value);
         const semKey = document.getElementById('sim-sem').value;
-        const target = parseFloat(document.getElementById('sim-target').value) || 75;
+        const parsedTarget = parseFloat(document.getElementById('sim-target').value);
+        const target = (!isNaN(parsedTarget) && parsedTarget >= 40 && parsedTarget <= 100) ? parsedTarget : 75;
         const solveFor = document.getElementById('sim-solve-for').value;
         const subRes = computeSubject(sub);
         const semRes = subRes[semKey];
@@ -2790,7 +2960,7 @@
           out.innerHTML =
             '<div style="font-size:12px;color:var(--text-muted);">Current Term Mean (' + enteredTerms.length + '/3 terms): <strong style="color:var(--text);">' + fmt2(termMean) + '</strong></div>' +
             '<div class="solver-result-card">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
                 '<span class="field-label">Required Final Exam (20%)</span>' +
                 renderSolverStatusBadge(needed) +
               '</div>' +
@@ -2816,7 +2986,7 @@
           out.innerHTML =
             '<div style="font-size:12px;color:var(--text-muted);">' + note + '</div>' +
             '<div class="solver-result-card">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
                 '<span class="field-label">Required Pre-Final Grade</span>' +
                 renderSolverStatusBadge(needed) +
               '</div>' +
@@ -2830,7 +3000,7 @@
             return;
           }
           const s1 = subRes.sem1.semGrade;
-          const isMicro = sub.id === 'micro_para';
+          const isMicro = sub.id === 'micropara';
           const needed = isMicro
             ? round2((target - s1 * 0.60) / 0.40)
             : round2(target * 2 - s1);
@@ -2839,7 +3009,7 @@
           out.innerHTML =
             '<div style="font-size:12px;color:var(--text-muted);">1st Sem Grade: <strong style="color:var(--text);">' + fmt2(s1) + '</strong> (' + (isMicro ? '60% 1st Sem / 40% 2nd Sem' : '50/50 Yearly Split') + ')</div>' +
             '<div class="solver-result-card">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
                 '<span class="field-label">Required 2nd Semester Grade</span>' +
                 renderSolverStatusBadge(needed) +
               '</div>' +
@@ -2900,7 +3070,7 @@
                 '<div class="sub-meta">' + sub.totalHrs + 'h (' + sub.weightPct.toFixed(1) + '%) &bull; Real: ' + fmt2(real) + '</div>' +
               '</div>' +
               '<input type="range" class="sandbox-slider" min="40" max="100" step="0.1" value="' + val + '" data-sb-range="' + sub.id + '" />' +
-              '<input type="number" class="sandbox-num tabular" min="40" max="100" step="0.1" value="' + Number(val).toFixed(1) + '" data-sb-num="' + sub.id + '" />' +
+              '<input type="text" inputmode="decimal" class="sandbox-num tabular" value="' + Number(val).toFixed(1) + '" data-sb-num="' + sub.id + '" />' +
             '</div>'
           );
         }).join('');
@@ -2935,22 +3105,22 @@
         const sample = createEmptyData();
 
         // General Pathology (Prelim 1st Sem)
-        sample.gen_path.sem1.prelim.lecEvals = ['17/20', '16/20', '18/20', '15/20'];
-        sample.gen_path.sem1.prelim.lecExam = '78/100';
-        sample.gen_path.sem1.prelim.labQuizzes = ['14/15', '12/15'];
-        sample.gen_path.sem1.prelim.cpc = '22/25';
-        sample.gen_path.sem1.prelim.labManual = '92';
-        sample.gen_path.sem1.prelim.pe = '24/30';
-        sample.gen_path.sem1.prelim.we = '21/25';
+        sample.genpath.sem1.prelim.lecEvals = ['17/20', '16/20', '18/20', '15/20'];
+        sample.genpath.sem1.prelim.lecExam = '78/100';
+        sample.genpath.sem1.prelim.labQuizzes = ['14/15', '12/15'];
+        sample.genpath.sem1.prelim.cpc = '22/25';
+        sample.genpath.sem1.prelim.labManual = '92';
+        sample.genpath.sem1.prelim.pe = '24/30';
+        sample.genpath.sem1.prelim.we = '21/25';
 
         // Microbiology & Parasitology (Prelim 1st Sem)
-        sample.micro_para.sem1.prelim.lecEvals = ['16/20', '16/20', '13/20', '20/20'];
-        sample.micro_para.sem1.prelim.lecExam = '77/100';
-        sample.micro_para.sem1.prelim.labEvals = ['11/15', '15/15', '7/15', '15/25', '15/15'];
-        sample.micro_para.sem1.prelim.sgd = '25/25';
-        sample.micro_para.sem1.prelim.labManual = '89';
-        sample.micro_para.sem1.prelim.writtenLab = '19/25';
-        sample.micro_para.sem1.prelim.movingLab = '27/30';
+        sample.micropara.sem1.prelim.lecEvals = ['16/20', '16/20', '13/20', '20/20'];
+        sample.micropara.sem1.prelim.lecExam = '77/100';
+        sample.micropara.sem1.prelim.labEvals = ['11/15', '15/15', '7/15', '15/25', '15/15'];
+        sample.micropara.sem1.prelim.sgd = '25/25';
+        sample.micropara.sem1.prelim.labManual = '89';
+        sample.micropara.sem1.prelim.writtenLab = '19/25';
+        sample.micropara.sem1.prelim.movingLab = '27/30';
 
         // Pharmacology (Prelim 1st Sem)
         sample.pharma.sem1.prelim.lecEvals = ['15/20', '18/20', '86.5'];
@@ -2965,8 +3135,8 @@
         sample.asm2.sem1.prelim.labExam = '44/50';
 
         // Clinical Pathology (Prelim 1st Sem)
-        sample.clin_path.sem1.prelim.lecEvals = ['16/20', '17/20'];
-        sample.clin_path.sem1.prelim.lecExam = '80/100';
+        sample.clinpath.sem1.prelim.lecEvals = ['16/20', '17/20'];
+        sample.clinpath.sem1.prelim.lecExam = '80/100';
 
         // Neuroscience 2 (Prelim 1st Sem)
         sample.neuro2.sem1.prelim.lecEvals = ['14/20', '15/20'];
@@ -3204,8 +3374,9 @@
           termData[fieldKey] = target.value;
         }
 
-        const badgeSlot = target.nextElementSibling;
-        if (badgeSlot && badgeSlot.classList.contains('score-badge-slot')) {
+        const row = target.closest('.score-row');
+        const badgeSlot = row ? row.querySelector('.score-badge-slot') : null;
+        if (badgeSlot) {
           badgeSlot.innerHTML = renderScoreBadge(target.value, 1);
         }
 
