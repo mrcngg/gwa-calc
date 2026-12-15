@@ -592,6 +592,12 @@
       box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
 
+    @media (max-width: 768px) {
+      input, select {
+        font-size: 16px !important;
+      }
+    }
+
     .direct-mode-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1145,7 +1151,7 @@
             <div class="info-icon">i</div>
             <div>
               <strong>How to Enter Scores:</strong>
-              Type a raw fraction like <code>16/20</code> or <code>38/50</code> for automatic <strong>Base 40 transmutation</strong>
+              Type a raw fraction like <code>16/20</code> (or <code>16 20</code> with a space on mobile/iOS) for automatic <strong>Base 40 transmutation</strong>
               <code>(raw/total) &times; 60 + 40</code>, or type a plain number like <code>85.6</code> or <code>85.6%</code> for a <strong>Direct %</strong>.
               Evals &amp; exams round to <strong>1 decimal place</strong>; Term, Semester, Course &amp; GWA grades round to <strong>2 decimal places</strong>.
             </div>
@@ -1229,7 +1235,7 @@
               </p>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
-              <input id="calc-final-exam" type="text" inputmode="decimal" placeholder="e.g. 72/100 or 83.2" style="width:180px;" />
+              <input id="calc-final-exam" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 72/100 or 83.2" style="width:180px;" />
               <div id="calc-final-badge" class="score-badge-slot"></div>
             </div>
           </div>
@@ -1520,8 +1526,8 @@
         const s = String(rawStr == null ? '' : rawStr).trim();
         if (!s) return { valid: false, empty: true, mode: null, value: null, error: null };
 
-        if (s.includes('/')) {
-          const parts = s.split('/');
+        if (s.includes('/') || /^\d+(\.\d+)?\s+\d+(\.\d+)?$/.test(s)) {
+          const parts = s.includes('/') ? s.split('/') : s.split(/\s+/);
           if (parts.length !== 2) return { valid: false, empty: false, mode: 'fraction', value: null, error: 'Invalid fraction' };
           const num = parseFloat(parts[0].trim());
           const den = parseFloat(parts[1].trim());
@@ -2154,7 +2160,7 @@
 
               const finalInputHtml = !available
                 ? '<td class="text-muted">&mdash;</td>'
-                : '<td><input type="text" inputmode="decimal" class="quick-input tabular" value="' + escapeAttr(semData.finalExam) + '" placeholder="--" data-qe-type="final" data-qe-sub="' + sub.id + '" data-qe-sem="' + tableMode + '" /></td>';
+                : '<td><input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="quick-input tabular" value="' + escapeAttr(semData.finalExam) + '" placeholder="--" data-qe-type="final" data-qe-sub="' + sub.id + '" data-qe-sem="' + tableMode + '" /></td>';
 
               const semInputHtml = !available
                 ? '<td class="text-muted">&mdash;</td>'
@@ -2268,7 +2274,7 @@
         return (
           '<div class="score-row">' +
             '<span class="score-row-label">' + label + '</span>' +
-            '<input type="text" inputmode="decimal" class="score-input" value="' + escapeAttr(value) + '" placeholder="e.g. 16/20 or 88.0" ' + dataAttrs + ' />' +
+            '<input type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="score-input" value="' + escapeAttr(value) + '" placeholder="e.g. 16/20 or 88.0" ' + dataAttrs + ' />' +
             '<div class="score-badge-slot">' + renderScoreBadge(value, 1) + '</div>' +
             (removable ? '<button type="button" class="btn-remove" title="Remove row" ' + dataAttrs + '>&times;</button>' : '') +
           '</div>'
